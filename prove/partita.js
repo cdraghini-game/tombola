@@ -24,15 +24,24 @@ try{
    S.d=[...b[0]];c('BBBBBB',1);if(S.v.length!==1)return'terno sulla riga dell\'ambo';
    S.d.push(...b[1].slice(0,3));c('BBBBBB',1);if(S.v.length!==2||S.v[1][3]!==1)return'terno su un\'altra riga negato';
    S.d.push(b[1][3]);const q=S.d;S.d=q.filter(n=>n!==b[0][0]&&n!==b[0][1]);c('BBBBBB',2);if(S.v.length!==2)return'quaterna sulla riga del terno';
-   S.d=q;c('BBBBBB',2);if(S.v.length!==3||S.v[2][3]!==0)return'quaterna sulla riga dell\'ambo negata';return'ok'}finally{S=s0;salva=sv;disegna=di0;festa=fe}});console.log('regole',reg);ko(reg==='ok','regole: '+reg);
+   S.d=q;c('BBBBBB',2);if(S.v.length!==3||S.v[2][3]!==0)return'quaterna sulla riga dell\'ambo negata';
+   // tombolino: la cartella che ha fatto tombola non vale, un'altra dello stesso giocatore sì
+   const cc=cartDi('BBBBBB').map(x=>x.flat().filter(Boolean));S.t=true;S.v=S.v.concat([[9,['AAAAAA'],0,0]]);S.d=[...cc[0]];c('BBBBBB',4);if(S.v.length!==5)return'tombola negata';c('BBBBBB',5);if(S.v.length!==5)return'tombolino con la stessa cartella';
+   S.d.push(...cc[1]);c('BBBBBB',5);if(S.v.length!==6||!finita())return'tombolino negato';
+   // premi: tornano sempre, sono multipli del taglio, crescono fino alla tombola
+   for(const q of TAGLI)for(let n=1;n<=180;n++)for(const k of[5,6]){const p=q*n,u=taglio(p,q,k),m=dividi(p,k,u);if(m.reduce((a,x)=>a+x)!==p||n>=k&&m.includes(0)||m.some((x,i)=>x<0||x%q||i!==4&&x%u||i&&i<5&&x<m[i-1])||k===6&&m[5]>m[4])return'premi '+[q,n,k,m]}
+   return'ok'}finally{S=s0;salva=sv;disegna=di0;festa=fe}});console.log('regole',reg);ko(reg==='ok','regole: '+reg);
  await tv.click('[data-a=apri]');const code=await tv.locator('.codice').innerText();
  const nomi=['Zia','Papà','Marta','<b>Ugo'],tel=[];
- for(const [i,n] of nomi.entries()){const p=await pag(URL0+'#'+code,{width:i?390:360,height:i?844:640});await p.fill('[name=n]',n);await p.click(`[data-c="${i+1}"]`);if(!i)await foto(p,'entra');await p.click('#fe button:not([data-c])');tel.push(p)}
+ for(const [i,n] of nomi.entries()){const p=await pag(URL0+'#'+code,{width:i?390:360,height:i?844:640});await p.fill('[name=n]',n);await p.click(`[data-c="${i+1}"]`);await p.click(`[data-mk="${i%2?'f':'m'}"]`);if(!i)await foto(p,'entra');await p.click('#fe button:not([type=button])');tel.push(p)}
  for(const p of tel)await p.waitForSelector('text=Ci sei');await tel[1].click('[data-a=cambia]');await tel[1].waitForSelector('text=Ci sei');await foto(tel[1],'attesa');
  await tv.fill('#fio [name=n]','Luca');await tv.click('#fio button');await tv.waitForSelector('text=5 giocatori');await tv.selectOption('#oq','10');await foto(tv,'sala');
  for(const g of SOLO?[SOLO]:[1,2]){
   if(!VERO)giu=g===2?['ntfy.sh','ntfy.envs.net']:[];
-  await tv.click('[data-a=inizia]');for(const p of tel){await p.waitForSelector('.testa');await p.setChecked('#ia',g===2||p!==tel[0])}
+  await tv.click('[data-a=inizia]');if(g===1)ko(!await tv.locator('.ov [data-a=via]').count(),'parte senza chiedere il tombolino');
+  await tv.click(`.ov [data-t="${g===1?1:0}"]`);await tv.waitForSelector('.conto:has-text("Torna tutto")');
+  if(g===1){await tv.setViewportSize({width:390,height:844});await foto(tv,'premi-tel');await tv.setViewportSize({width:1280,height:720});await foto(tv,'premi');await tv.click('[data-pm="0"][data-v="1"]');await tv.waitForSelector('.conto.no');await tv.fill('[data-k="4"]','0');await tv.locator('[data-k="4"]').blur();await tv.waitForSelector('text=ne restano fuori');await tv.selectOption('#ptg','20');await tv.waitForSelector('.conto:has-text("Torna tutto")')}
+  await tv.click('.ov [data-a=via]');if(g===1)ko(await tv.evaluate(()=>S.m.every(x=>x%20===0)),'taglio non rispettato');for(const p of tel){await p.waitForSelector('.testa');await p.setChecked('#ia',g===2||p!==tel[0])}
   // il telefono e il tabellone devono avere le stesse cartelle
   for(const p of tel){const [id,c]=await p.evaluate(()=>[IO.i,JSON.stringify(cartDi(IO.i))]);ko(c===await tv.evaluate(i=>JSON.stringify(cartDi(i)),id),'cartelle diverse')}
   if(g===1){await tel[0].evaluate(()=>ch.sonda());await tel[0].waitForTimeout(500);await tel[0].locator('.crt button').first().tap();await tel[0].waitForSelector('text=non è ancora uscito')}
@@ -40,7 +49,7 @@ try{
   for(let i=0;i<90&&!await tv.evaluate(()=>finita());i++){const t0=Date.now();await tv.evaluate(()=>{fermo=0});await tv.click('.tav [data-a=estrai]');const n=i+1;
    for(const p of tel)await p.waitForFunction(n=>S.d.length>=n,n);ritardo.push(Date.now()-t0);await tel[0].waitForTimeout(60);
    if(g===1){const u=await tv.evaluate(()=>ultimo()),c=tel[0].locator(`[data-n="${u}"]`);if(await c.count())await c.tap()}
-   if(g===1&&i===20){await foto(tv,'tav');await foto(tel[0],'carte');const d=await pag(URL0+'#'+code,{width:390,height:844});await d.fill('[name=n]','Tardi');await d.click('#fe button:not([data-c])');await d.waitForSelector('text=Entri alla prossima');await d.close();
+   if(g===1&&i===20){await foto(tv,'tav');await foto(tel[0],'carte');const d=await pag(URL0+'#'+code,{width:390,height:844});await d.fill('[name=n]','Tardi');await d.click('#fe button:not([type=button])');await d.waitForSelector('text=Entri alla prossima');await d.close();
      await tv.setViewportSize({width:844,height:390});await foto(tv,'tav-tel-orizz');ko(await tv.evaluate(()=>[...document.querySelectorAll('.cmd button')].every(x=>x.getBoundingClientRect().bottom<=innerHeight)),'pulsanti tagliati');await tv.setViewportSize({width:390,height:844});await foto(tv,'tav-tel');await tv.click('.barra [data-a=vista]');await foto(tv,'host-carte');await tv.click('[data-a=vista]');await tv.setViewportSize({width:1280,height:720})
      await tel[2].reload();await tel[2].waitForSelector('.testa');await tel[2].waitForTimeout(400);ko(!await tel[2].locator('.ov').count(),'festeggia di nuovo le vincite vecchie')}
    const k=await tv.evaluate(()=>S.v.length),chi=[];for(const p of tel)if(await p.locator('.chiama').count())chi.push(p);
@@ -52,8 +61,8 @@ try{
    if(!chi.length&&await tv.evaluate(()=>!!vince(IO.i,S.v.length,new Set(S.d)))){await tv.click('.cmd [data-a=voce]');await tv.click('.ov [data-dai]:has-text("Luca")');await tv.click('.ov [data-a]')}}
   await foto(tv,'fine');await tel[0].waitForSelector('text=Fine della partita');ritardo.sort((a,b)=>a-b);
   console.log('partita',g,await tv.evaluate(()=>S.d.length+' numeri · '+S.v.map((v,k)=>PRE[k]+' '+v[1].map(nome)+' '+euro(premio(k))).join(' · ')),'· ritardo medio',ritardo[ritardo.length>>1],'ms, massimo',ritardo.at(-1));
-  const tot=await tv.evaluate(()=>[0,1,2,3,4].reduce((a,k)=>a+premio(k),0)===piatto());ko(tot,'premi');
-  const st=await tv.evaluate(()=>{const v=S.v,l=v.slice(0,4).map(x=>x[1][0]+x[2]+'/'+x[3]);return v.length===5&&v.every(x=>x[1].length===1)&&l.every((x,j)=>!j||x!==l[j-1])&&v.slice(0,4).every((x,k)=>cartDi(x[1][0])[x[2]][x[3]].filter(n=>S.d.slice(0,x[0]).includes(n)).length>=k+2)});ko(st,'pareggi o righe ripetute');console.log('chiamate arrivate seconde',perso);
+  const tot=await tv.evaluate(()=>S.m.reduce((a,x)=>a+x,0)===piatto()&&S.m.length===quanti());ko(tot,'premi');
+  const st=await tv.evaluate(()=>{const v=S.v,l=v.slice(0,4).map(x=>x[1][0]+x[2]+'/'+x[3]);return v.length===quanti()&&v.every(x=>x[1].length===1)&&l.every((x,j)=>!j||x!==l[j-1])&&v.slice(0,4).every((x,k)=>cartDi(x[1][0])[x[2]][x[3]].filter(n=>S.d.slice(0,x[0]).includes(n)).length>=k+2)});ko(st,'pareggi o righe ripetute');console.log('chiamate arrivate seconde',perso);
   if(g===1){await tv.reload();await tv.click('[data-a=riprendi]');await tv.click('.tav [data-a=nuova]');await tv.waitForSelector('text=6 giocatori');for(const p of tel)await p.waitForSelector('text=Ci sei');
    await tv.locator('.gioc li',{hasText:'Tardi'}).locator('button').click();await tv.waitForSelector('text=5 giocatori')}}
 }catch(e){errs.push(e.message)}
