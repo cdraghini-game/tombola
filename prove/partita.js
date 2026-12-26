@@ -70,17 +70,17 @@ try{
  const nomi=['Zia','Papà','Marta','<b>Ugo'],tel=[];
  for(const [i,n] of nomi.entries()){const p=await pag(URL0+'#'+code,{width:i?390:360,height:i?844:640});await p.fill('[name=n]',n);await p.click(`[data-c="${i+1}"]`);await p.click(`[data-mk="${i%2?'f':'m'}"]`);if(!i)await foto(p,'entra');await p.click('#fe button:not([type=button])');tel.push(p)}
  for(const p of tel)await p.waitForSelector('text=Ci sei');await tel[1].click('[data-a=cambia]');await tel[1].waitForSelector('text=Ci sei');await foto(tel[1],'attesa');
- await tv.fill('#fio [name=n]','Luca');await tv.click('#fio button');await tv.waitForSelector('text=5 giocatori');await tv.selectOption('#oq','10');await foto(tv,'sala');
+ await tv.fill('#fio [name=n]','Luca');await tv.click('#fio button');await tv.waitForSelector('text=5 giocatori');await tv.selectOption('#oq',SOLO===2?'0':'10');await foto(tv,'sala');
  if(SOLO===3)await dispetti(tv,tel);else for(const g of SOLO?[SOLO]:[1,2]){
   if(!VERO)giu=g===2?['ntfy.sh','ntfy.envs.net']:[];
   await tv.click('[data-a=inizia]');if(g===1)ko(!await tv.locator('.ov [data-a=via]').count(),'parte senza chiedere il tombolino');
-  await tv.click(`.ov [data-t="${g===1?1:0}"]`);await tv.waitForSelector('.conto:has-text("Torna tutto")');
+  await tv.click(`.ov [data-t="${g===1?1:0}"]`);if(SOLO!==2)await tv.waitForSelector('.conto:has-text("Torna tutto")');
   if(g===1){await tv.setViewportSize({width:390,height:844});await foto(tv,'premi-tel');await tv.setViewportSize({width:1280,height:720});await foto(tv,'premi');await tv.click('[data-pm="0"][data-v="1"]');await tv.waitForSelector('.conto.no');await tv.fill('[data-k="4"]','0');await tv.locator('[data-k="4"]').blur();await tv.waitForSelector('text=ne restano fuori');await tv.selectOption('#ptg','20');await tv.waitForSelector('.conto:has-text("Torna tutto")')}
   await tv.click('.ov [data-a=via]');if(g===1)ko(await tv.evaluate(()=>S.m.every(x=>x%20===0)),'taglio non rispettato');for(const p of tel){await p.waitForSelector('.testa');await p.setChecked('#ia',g===2||p!==tel[0])}
   // il telefono e il tabellone devono avere le stesse cartelle
   for(const p of tel){const [id,c]=await p.evaluate(()=>[IO.i,JSON.stringify(cartDi(IO.i))]);ko(c===await tv.evaluate(i=>JSON.stringify(cartDi(i)),id),'cartelle diverse')}
   if(g===1){await tel[0].evaluate(()=>ch.sonda());await tel[0].waitForTimeout(500);await tel[0].locator('.crt button').first().tap();await tel[0].waitForSelector('text=non è ancora uscito')}
-  let ritardo=[],perso=0;
+  let ritardo=[],perso=0;const battute=[];
   for(let i=0;i<90&&!await tv.evaluate(()=>finita());i++){const t0=Date.now();await tv.evaluate(()=>{fermo=0});await tv.click('.tav [data-a=estrai]');const n=i+1;
    for(const p of tel)await p.waitForFunction(n=>S.d.length>=n,n);ritardo.push(Date.now()-t0);await tel[0].waitForTimeout(60);
    if(g===1){const u=await tv.evaluate(()=>ultimo()),c=tel[0].locator(`[data-n="${u}"]`);if(await c.count())await c.tap()}
@@ -89,14 +89,14 @@ try{
      await tel[2].reload();await tel[2].waitForSelector('.testa');await tel[2].waitForTimeout(400);ko(!await tel[2].locator('.ov').count(),'festeggia di nuovo le vincite vecchie')}
    const k=await tv.evaluate(()=>S.v.length),chi=[];for(const p of tel)if(await p.locator('.chiama').count())chi.push(p);
    if(chi.length){if(k===0)await foto(chi[0],'chiama');await Promise.all(chi.map(p=>p.click('.chiama')));await tv.waitForSelector('.ov h2');
-    for(const p of chi){await p.waitForFunction(k=>S.v[k],k);if(await p.evaluate(k=>S.v[k][1][0]===IO.i,k))await p.click('.ov button');else{perso++;ko(!await p.locator('.ov').count(),'festeggia chi ha perso')}}
-    ko((await tv.locator('.escl').innerText()).length>5,'manca esclamazione');await foto(tv,'vinto-'+k);await tv.click('.ov button')}
+    for(const p of chi){await p.waitForFunction(k=>S.v[k],k);if(await p.evaluate(k=>S.v[k][1][0]===IO.i,k)){await p.waitForSelector('.ov button');ko(await p.locator('.niente').count()===(SOLO===2?1:0),'battuta sul telefono');ko(await p.evaluate(()=>{const h=$('.ov h2'),r=document.createRange();r.selectNodeContents(h);const a=h.textContent;return['Quaterna!','Tombolino!'].every(t=>{h.textContent=t;r.selectNodeContents(h);const w=r.getBoundingClientRect().width;h.textContent=a;return w<=$('.ov>div').clientWidth-30})}),'titolo troppo largo');await foto(p,'evviva');await p.click('.ov button')}else{perso++;ko(!await p.locator('.ov').count(),'festeggia chi ha perso')}}
+    ko((await tv.locator('.escl').innerText()).length>5,'manca esclamazione');{const b=await tv.locator('.niente').allInnerTexts();ko(SOLO===2?b.length===1&&!battute.includes(b[0]):!b.length,'battuta sbagliata');battute.push(...b)}await foto(tv,'vinto-'+k);await tv.click('.ov button')}
    if(await tv.evaluate(()=>finita()))break;
    // chi gioca sul tabellone non chiama: si prova «Vincita a voce»
    if(!chi.length&&await tv.evaluate(()=>!!vince(IO.i,S.v.length,usciti(IO.i)))){await tv.click('.cmd [data-a=voce]');await tv.click('.ov [data-dai]:has-text("Luca")');await tv.click('.ov [data-a]')}}
   await foto(tv,'fine');await tel[0].waitForSelector('text=Fine della partita');ritardo.sort((a,b)=>a-b);
   console.log('partita',g,await tv.evaluate(()=>S.d.length+' numeri · '+S.v.map((v,k)=>PRE[k]+' '+v[1].map(nome)+' '+euro(premio(k))).join(' · ')),'· ritardo medio',ritardo[ritardo.length>>1],'ms, massimo',ritardo.at(-1));
-  const tot=await tv.evaluate(()=>S.m.reduce((a,x)=>a+x,0)===piatto()&&S.m.length===quanti());ko(tot,'premi');
+  const tot=await tv.evaluate(()=>!S.q||S.m.reduce((a,x)=>a+x,0)===piatto()&&S.m.length===quanti());ko(tot,'premi');
   const st=await tv.evaluate(()=>{const v=S.v,l=v.slice(0,4).map(x=>x[1][0]+x[2]+'/'+x[3]);return v.length===quanti()&&v.every(x=>x[1].length===1)&&l.every((x,j)=>!j||x!==l[j-1])&&v.slice(0,4).every((x,k)=>cartaK(x[2])[x[3]].filter(n=>S.d.slice(0,x[0]).includes(n)).length>=k+2)});ko(st,'pareggi o righe ripetute');console.log('chiamate arrivate seconde',perso);
   if(g===1){await tv.reload();await tv.click('[data-a=riprendi]');await tv.click('.tav [data-a=nuova]');await tv.waitForSelector('text=6 giocatori');for(const p of tel)await p.waitForSelector('text=Ci sei');
    await tv.locator('.gioc li',{hasText:'Tardi'}).locator('button').click();await tv.waitForSelector('text=5 giocatori')}}

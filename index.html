@@ -105,7 +105,7 @@ details .tab{aspect-ratio:1.2;grid-template-rows:repeat(3,minmax(0,1fr)) 8px rep
 #msg{position:fixed;left:50%;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom));z-index:9;background:var(--carta);color:var(--ink);border-radius:12px;padding:12px 18px;font-weight:600;width:max-content;max-width:92vw;text-align:center}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(5,28,21,.9);display:grid;padding:18px;overflow:auto}
 .ov>div{margin:auto;background:var(--carta);color:var(--ink);border-radius:20px;padding:clamp(18px,4vh,44px);width:min(760px,100%);display:grid;gap:clamp(12px,2.6vh,24px);justify-items:center;text-align:center}
-.ov h2{font-size:clamp(42px,12vh,110px);color:var(--rosso)}.ov h3{font-size:clamp(24px,5.5vh,50px)}.escl{font-size:clamp(19px,3.6vh,30px);font-weight:600}.ov .g{color:var(--ink);border-color:rgba(43,29,20,.3)}.ov .crt{width:min(520px,100%)}.ov .row{justify-content:center}
+.ov h2{font-size:clamp(32px,min(12vh,11vw),110px);color:var(--rosso)}.ov h3{font-size:clamp(24px,5.5vh,50px)}.niente{font-size:clamp(17px,3vh,24px);max-width:32ch;text-wrap:balance}.escl{font-size:clamp(19px,3.6vh,30px);font-weight:600}.ov .g{color:var(--ink);border-color:rgba(43,29,20,.3)}.ov .crt{width:min(520px,100%)}.ov .row{justify-content:center}
 .ov .due button{background:#eadfc4;color:var(--ink)}.ov .due [aria-pressed=true]{background:var(--giallo)}
 .pre h3{font-size:clamp(22px,4vh,32px)}.pre>*{width:100%}.pre label.r{font-weight:600}.pre select{border:2px solid rgba(43,29,20,.3)}
 .scelte{display:grid;gap:14px 32px}.scelte>div{display:grid;gap:8px;align-content:start}@media(min-width:700px){.scelte{grid-template-columns:1fr 1fr}}
@@ -141,6 +141,9 @@ const DIA=[
 ["Toscano", ["Maremma maiala!", "Deh, che culo!", "O bellino, l'ha vinto davvero!", "Maremma, che fortuna sfacciata!", "Maremma impestata, tombola! E ora si beve!"], 1, "L'Italia|La bimba|La gatta|I' maiale|La mano|Quella he guarda per terra|I' vaso|La Madonna|La figliolanza|I fagioli|I topini|I' sordato|Sant'Antonio|I' briaho|I' bimbo|I' culo|La disgrazia|I' sangue|La risata|La festa|La donna gnuda|I' matto|I' grullo|Le guardie|Natale|Nannina|I' pitale|Le poppe|I' babbo de' bimbi|Le palle de' tenente|I' padrone di hasa|I' hapitone|Gl'anni di Hristo|La zucca|L'uccellino|Le nacchere|I' frate|Le botte|La horda a' collo|L'ernia|I' hortello|I' haffè|La donna a' barcone|La galera|I' vino bono|I quattrini|I' morto|I' morto he parla|I' pezzo di ciccia|I' pane|I' giardino|La mamma|I' vecchio|I' happello|La musiha|La haduta|I' gobbo|I' pacchetto|I peli|I' lamento|I' hacciatore|I' morto ammazzato|La sposa|La marsina|I' pianto|Le du' zitelle|I' totano nella hitarra|La zuppa hotta|Sottosopra|I' palazzo|L'omo di merda|La meraviglia|Lo spedale|La grotta|Purcinella|La fontana|Le gambe delle donne|La bella bimba|I' ladro|La bocca|I fiori|La tavola apparecchiata|I' tempaccio|La hiesa|L'anime de' purgatorio|La bottega|I pidocchi|I haciocavalli|La vecchia|La paura"]].map(([n,e,t,s])=>({n,e,t,s:s.split("|")}));
 const dia=(n=S.d.length)=>DIA[(Math.max(0,n-1)+S.g)%DIA.length];
 const escl=k=>{const n=S.v[k][0],e=dia(n).e;return k===4?e[4]:e[(n+k)%4]};
+/* quando non ci sono soldi in palio: una battuta diversa a ogni premio, uguale su tutti gli schermi */
+const NIENTE=["Complimenti, hai vinto un bel po' di niente!","In palio c'erano zero euro, e sono tutti tuoi!","Non spenderli tutti insieme: sono zero.","Il premio è la gloria. Dura fino al prossimo numero.","Hai vinto l'invidia di tutti. Il resto non c'è.","Congratulazioni! Il tuo conto in banca non se n'è accorto.","Il montepremi è come il panettone a gennaio: finito prima di cominciare.","Niente, diviso per uno: tutto tuo!","Puoi ritirare il premio alla cassa. La cassa non esiste.","Hai vinto un viaggio: da qui alla cucina, a prendere da bere per tutti.","Una vittoria storica. Economicamente inutile, ma storica.","Hanno fatto tutto i numeri, tu hai solo guardato. Il compenso è giusto: niente."];
+const battuta=k=>premio(k)?"":NIENTE[(S.g*6+k)%NIENTE.length];
 const PRE=["Ambo","Terno","Quaterna","Cinquina","Tombola","Tombolino"],SERVE=[2,3,4,5];
 /* quanto pesa ogni premio, senza e con il tombolino */
 const QUOTA={5:[10,15,20,25,30],6:[9,12,16,20,28,15]},TAGLI=[5,10,20,50,100,200,500,1000];
@@ -304,8 +307,8 @@ const stopAuto=()=>{clearTimeout(autoT);autoT=null};
 function seguiAuto(){stopAuto();if(opz.auto&&S.on&&!finita()&&sacco().length&&!$("#ov").firstChild)autoT=setTimeout(estrai,opz.auto*1000)}
 function festa(k){
  suono("vinto");const [n,[id],i,r]=S.v[k],c=i>=0&&cartaK(i),us=usciti(id,n);
- if(opz.voce)parla(k===4?nome(id)+"! "+escl(k):PRE[k]+"! "+nome(id)+"! "+escl(k),dia(n));
- finestra(`<h2>${PRE[k]}!</h2><h3>${esc(nome(id))}</h3><p class="escl">«${esc(escl(k))}»</p>${premio(k)?`<p style="font-size:22px;font-weight:800">${euro(premio(k))}</p>`:""}${c?cartHTML(c,i%6,us,false,r):""}<button data-a="${finita()?"chiudi":"avanti"}">${finita()?"Vedi i vincitori":k===4?"Si continua per il tombolino":"Si va avanti"}</button>`)}
+ if(opz.voce)parla((k===4?nome(id)+"! "+escl(k):PRE[k]+"! "+nome(id)+"! "+escl(k))+" "+battuta(k),dia(n));
+ finestra(`<h2>${PRE[k]}!</h2><h3>${esc(nome(id))}</h3><p class="escl">«${esc(escl(k))}»</p>${premio(k)?`<p style="font-size:22px;font-weight:800">${euro(premio(k))}</p>`:`<p class="niente">${battuta(k)}</p>`}${c?cartHTML(c,i%6,us,false,r):""}<button data-a="${finita()?"chiudi":"avanti"}">${finita()?"Vedi i vincitori":k===4?"Si continua per il tombolino":"Si va avanti"}</button>`)}
 const pulisci=()=>["x","z","e","ga","mt","so","b","sa"].forEach(k=>delete S[k]);
 function nuovaPartita(){stopAuto();S.p={...S.p,...S.w};S.w={};S.g++;S.on=false;S.d=[];S.v=[];S.m=null;pulisci();TAB=0;salva();disegna()}
 function apriTavolo(vecchio){
@@ -355,7 +358,7 @@ function novita(){const p=visto;visto=S;
  if(p&&p.g===S.g){
   if(S.d.length>p.d.length&&IO.voce)di(ultimo(),S.e&&(!p.e||p.e.c!==S.e.c)?S.e.x:"");
   S.v.forEach((v,k)=>{const v0=p.v[k]?p.v[k][1]:[],nu=v[1].filter(i=>!v0.includes(i));if(!nu.length)return;
-   if(nu.includes(IO.i)){suono("vinto");if(IO.voce)parla(escl(k),dia(v[0]));navigator.vibrate&&navigator.vibrate([200,80,200]);finestra(`<h2>${PRE[k]}!</h2><h3>Hai vinto${premio(k)?" "+euro(premio(k)):""}</h3><p class="escl">«${esc(escl(k))}»</p><button data-a="chiudi">Evviva</button>`)}
+   if(nu.includes(IO.i)){suono("vinto");if(IO.voce)parla(escl(k)+" "+battuta(k),dia(v[0]));navigator.vibrate&&navigator.vibrate([200,80,200]);finestra(`<h2>${PRE[k]}!</h2><h3>Hai vinto${premio(k)?" "+euro(premio(k)):""}</h3><p class="escl">«${esc(escl(k))}»</p>${premio(k)?"":`<p class="niente">${battuta(k)}</p>`}<button data-a="chiudi">Evviva</button>`)}
    else avviso(IO.ch[S.g+"/"+k]?`${nome(nu[0])} ha chiamato prima di te: ${PRE[k]} a ${nome(nu[0])}`:`${PRE[k]} di ${nome(nu[0])}`)})}
  const e=S.e,nuovo=e&&(!p||p.g!==S.g||!p.e||p.e.c!==e.c);
  if($(".ov .evn")&&nuovo)chiudi();
