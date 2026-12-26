@@ -160,8 +160,8 @@ function serie(seme){
   return t})}
 const cartelle=(code,g,id,n,s)=>serie([code,g,id,s].join("/")).slice(0,n);
 const cartDi=id=>S.p[id]?cartelle(S.code,S.g,id,S.p[id][1],S.p[id][2]):[];
-/* le righe di un giocatore che hanno già vinto un premio: non valgono per i premi dopo (la tombola è della cartella intera, quindi non c'entra) */
-const usate=id=>new Set(S.v.filter(v=>v[1][0]===id&&v[3]>=0).map(v=>v[2]+"/"+v[3]));
+/* la riga che ha vinto l'ultimo premio non vale per quello subito dopo; poi torna buona (ambo → niente terno, ma quaterna sì). La tombola è della cartella intera, quindi non c'entra */
+const usate=id=>new Set(S.v.slice(-1).filter(v=>v[1][0]===id&&v[3]>=0).map(v=>v[2]+"/"+v[3]));
 /* dove si vince il premio k: {i: cartella, r: riga}, oppure null. Se vanno bene più righe si usa quella con meno numeri, così le altre restano buone */
 function vince(id,k,usciti){const us=usate(id);let m=null;
  cartDi(id).forEach((c,i)=>{if(k===4){if(!m&&c.flat().every(n=>!n||usciti.has(n)))m={i,r:-1}}
@@ -326,7 +326,7 @@ function vTav(){const u=ultimo(),pop=u!==palPrima?"pop":"";palPrima=u;
 function vCarte(){ // partita in corso, sul telefono
  const u=ultimo(),pop=u!==palPrima?"pop":"";palPrima=u;const seg=segni(),cc=cartDi(IO.i),us=usate(IO.i),k=S.v.length,w=k<5&&vince(IO.i,k,seg),att=k<5&&IO.ch[S.g+"/"+k],ap=$("details")&&$("details").open;
  app.innerHTML=`<div class="pg col" style="padding-top:0"><div class="testa">${pal(u,pop)}<div class="smo" aria-live="polite">${u?smo(u):"Tra poco il primo numero"}</div><div class="ult4">${S.d.slice(-6,-1).reverse().map(n=>pal(n,"s")).join("")}</div></div>
- ${finita()?`<h2>Fine della partita</h2>${premi()}<p class="dim">${MODE==="host"?"":"Resta qui: la prossima parte dal tabellone."}</p>`:`<p class="gio">Si gioca per <b>${PRE[k]}</b>${S.q?": "+euro(premio(k)):""}${us.size&&k<4?`<br><small>Le righe gialle hanno già vinto: valgono solo per la tombola.</small>`:""}</p>`}
+ ${finita()?`<h2>Fine della partita</h2>${premi()}<p class="dim">${MODE==="host"?"":"Resta qui: la prossima parte dal tabellone."}</p>`:`<p class="gio">Si gioca per <b>${PRE[k]}</b>${S.q?": "+euro(premio(k)):""}${us.size&&k<4?`<br><small>La riga gialla ha appena vinto ${PRE[k-1].toLowerCase()}: per ${PRE[k].toLowerCase()} non vale${k<3?", poi torna buona":""}.</small>`:""}</p>`}
  ${cc.map((c,i)=>cartHTML(c,i,seg,!IO.auto&&!finita(),-1,us)).join("")}
  <label class="r">Segna i numeri da solo<input type="checkbox" id="ia" ${IO.auto?"checked":""}></label>
  ${MODE==="io"?`<label class="r">Voce che legge i numeri<input type="checkbox" id="iv" ${IO.voce?"checked":""}></label>`:""}
