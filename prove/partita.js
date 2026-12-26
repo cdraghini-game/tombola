@@ -16,7 +16,7 @@ try{
  const tv=await pag(URL0,{width:1280,height:720});await foto(tv,'home');
  console.log('cartelle',await tv.evaluate(()=>{for(let i=0;i<5000;i++){const s=serie('prova'+i),n=s.flat(2).filter(Boolean).sort((a,b)=>a-b);if(n.length!==90||n.some((x,j)=>x!==j+1))return'numeri '+i;
   for(const c of s){if(c.some(r=>r.filter(Boolean).length!==5))return'righe '+i;for(let k=0;k<9;k++){const q=c.map(r=>r[k]).filter(Boolean);if(!q.length||q.some((x,j)=>j&&x<=q[j-1])||q.some(x=>Math.min(8,Math.floor(x/10))!==k))return'colonne '+i}}}return SMO.length===90?'ok':'smorfia '+SMO.length}));
- console.log('dialetti',await tv.evaluate(()=>DIA.every(d=>d.s.length===90&&d.s.every(Boolean))?DIA.map(d=>d.n).join(', '):'incompleti'));
+ console.log('dialetti',await tv.evaluate(()=>DIA.every(d=>d.s.length===90&&d.s.every(Boolean)&&d.e.length===5)?DIA.map(d=>d.n).join(', '):'incompleti'));
  // regole, senza caso: due chiamate insieme; la riga dell'ambo non fa terno; un'altra riga sì
  const reg=await tv.evaluate(()=>{const s0=S;S={code:'PROVA1',ts:0,g:1,on:true,d:[],p:{AAAAAA:['A',2,0,1],BBBBBB:['B',2,0,1]},w:{},v:[],q:0,rm:{}};const sv=salva,di0=disegna,fe=festa;salva=disegna=festa=()=>{};
   try{const a=cartDi('AAAAAA')[0].map(r=>r.filter(Boolean)),b=cartDi('BBBBBB')[0].map(r=>r.filter(Boolean)),c=(i,w)=>ricevi({k:'c',i,g:1,w,n:S.d.length});
@@ -46,7 +46,7 @@ try{
    const k=await tv.evaluate(()=>S.v.length),chi=[];for(const p of tel)if(await p.locator('.chiama').count())chi.push(p);
    if(chi.length){if(k===0)await foto(chi[0],'chiama');await Promise.all(chi.map(p=>p.click('.chiama')));await tv.waitForSelector('.ov h2');
     for(const p of chi){await p.waitForFunction(k=>S.v[k],k);if(await p.evaluate(k=>S.v[k][1][0]===IO.i,k))await p.click('.ov button');else{perso++;ko(!await p.locator('.ov').count(),'festeggia chi ha perso')}}
-    await foto(tv,'vinto-'+k);await tv.click('.ov button')}
+    ko((await tv.locator('.escl').innerText()).length>5,'manca esclamazione');await foto(tv,'vinto-'+k);await tv.click('.ov button')}
    if(await tv.evaluate(()=>finita()))break;
    // chi gioca sul tabellone non chiama: si prova «Vincita a voce»
    if(!chi.length&&await tv.evaluate(()=>!!vince(IO.i,S.v.length,new Set(S.d)))){await tv.click('.cmd [data-a=voce]');await tv.click('.ov [data-dai]:has-text("Luca")');await tv.click('.ov [data-a]')}}
