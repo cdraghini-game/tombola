@@ -1,0 +1,15 @@
+# Tombola
+
+La tombola da giocare con i telefoni: https://cdraghini-game.github.io/tombola/
+
+1. Apri il link su TV, computer o telefono e tocca «Prepara il tavolo»: quello schermo fa da tabellone, e può anche giocare.
+2. Gli altri inquadrano il QR, scrivono il nome e scelgono da 1 a 6 cartelle. A distanza si entra con «Manda il link».
+3. Il tabellone estrae i numeri; ognuno segna i suoi e chiama ambo, terno, quaterna, cinquina e tombola.
+
+## Per chi modifica
+
+- Tutto il gioco è in `index.html`, senza niente da compilare. Il sito si aggiorna con un push su `main`.
+- **Cartelle:** `serie(seme)` fa 6 cartelle con tutti i numeri da 1 a 90 una volta sola. Il seme è tavolo/partita/giocatore/cambio, quindi il tabellone ricalcola le cartelle di tutti e controlla da sé ogni vincita.
+- **Vincite:** una alla volta, in ordine. Chi fa lo stesso premio con lo stesso numero divide. «Vincita a voce» serve se un telefono non funziona o per le cartelle di carta.
+- **Rete:** tabellone e telefoni si parlano attraverso tre servizi pubblici ntfy uguali tra loro (`SRV`): si manda a tutti e si ascoltano tutti. Il tabellone manda ogni volta lo stato intero, quindi un messaggio perso non fa danni. Una partita sono circa 100 messaggi: ntfy.sh ne accetta 250 al giorno, poi restano gli altri due.
+- **Prove** (Node e Playwright): `node prove/partita.js 1` e `node prove/partita.js 2`, indipendenti, anche insieme. Con `vero` in fondo usano la rete vera. Le foto vanno nella cartella `OUT`.
