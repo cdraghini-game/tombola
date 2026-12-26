@@ -145,7 +145,7 @@ const PRE=["Ambo","Terno","Quaterna","Cinquina","Tombola","Tombolino"],SERVE=[2,
 /* quanto pesa ogni premio, senza e con il tombolino */
 const QUOTA={5:[10,15,20,25,30],6:[9,12,16,20,28,15]},TAGLI=[5,10,20,50,100,200,500,1000];
 const COL=["#c8452f","#2f7d5b","#2d6ca8","#b5761a","#8a4a8f","#3b8790"],MAXG=30,SEI=[1,2,3,4,5,6];
-const SPE={13:"a tutti si segnano da soli i numeri dimenticati.",17:"chi ce l'ha perde un numero già segnato, che deve uscire di nuovo.",22:"ognuno passa una cartella al vicino.",44:"chi ce l'ha manda qualcuno in prigione: non può segnare per tre numeri.",48:"chi ce l'ha non può parlare fino al prossimo premio. Se due persone lo beccano, paga pegno.",69:"per tre numeri le cartelle sono capovolte.",79:"chi ce l'ha ruba una cartella a un altro e gli dà una delle sue.",90:"per tre numeri si gioca al buio: si sente solo la figura della smorfia."};
+const SPE={13:"a tutti si segnano da soli i numeri dimenticati.",17:"chi ce l'ha perde un numero già segnato, che deve uscire di nuovo.",22:"ognuno passa una cartella al vicino.",44:"chi ce l'ha manda qualcuno in prigione: non può segnare per tre numeri.",48:"tutti quelli che ce l'hanno muoiono: muti fino al prossimo premio. Chi viene beccato da due persone paga pegno.",69:"per tre numeri le cartelle sono capovolte.",79:"chi ce l'ha ruba una cartella a un altro e gli dà una delle sue.",90:"per tre numeri si gioca al buio: si sente solo la figura della smorfia."};
 const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -244,7 +244,7 @@ function ricevi(o){ // messaggi dai telefoni
   if(S.on){if(S.p[i])return;S.w[i]=[n,c,s,t]}else S.p[i]=[n,c,s,t];
   salva();disegna()}
  else if(o.k==="r"&&S.on&&o.g===S.g&&S.e&&S.e.a===i&&o.c===S.e.c)scelta(o.a,o.b);
- else if(o.k==="a"&&S.on&&S.mt&&o.g===S.g&&o.c===S.mt.c&&S.p[i]&&i!==S.mt.i&&!S.mt.a.includes(i)){S.mt.a.push(i);salva();disegna();ricontrolla()}
+ else if(o.k==="a"&&S.on&&S.mt&&o.g===S.g&&o.c===S.mt.c&&S.p[i]&&i!==o.m&&Object.hasOwn(S.mt.m,o.m)&&!S.mt.m[o.m].includes(i)){S.mt.m[o.m].push(i);salva();disegna();ricontrolla()}
  else if(o.k==="c"&&o.g===S.g&&S.on&&Number.isInteger(o.n)&&o.n<=S.d.length)assegna(i,o.w,o.n)}
 function assegna(i,k,n){ // vince la prima chiamata buona che arriva al tabellone: niente pareggi
  if(k!==S.v.length||finita())return;const w=i==="*"?null:S.p[i]?vince(i,k,usciti(i,n)):0;
@@ -273,7 +273,7 @@ function speciale(n){
  if(n===13){S.sa=s;evento(n,"Sant'Antonio fa ritrovare le cose perse: a tutti si segnano i numeri dimenticati.")}
  else if(n===69){S.so=s;evento(n,"Per tre numeri le cartelle sono capovolte.")}
  else if(n===90){S.b=s;evento(n,"Per tre numeri si gioca al buio: si sente solo la figura della smorfia.")}
- else if(n===48){S.mt={i:io,c:(S.ec||0)+1,a:[]};evento(n,`${nn} è morto e non può parlare fino al prossimo premio. Se parla, beccatelo dal telefono!${sorte}`)}
+ else if(n===48){S.mt={c:(S.ec||0)+1,m:Object.fromEntries(hh.map(i=>[i,[]]))};evento(n,`${elenco(hh.map(nome))}: ${hh.length>1?"siete morti e non potete":"sei morto e non puoi"} parlare fino al prossimo premio. Chi parla si fa beccare dagli altri, dal telefono!`)}
  else if(n===17){const t=[];S.z=S.z||{};for(const i of hh){const buio=nascosti(),l=[...usciti(i)].filter(x=>x!==17&&!buio.has(x)&&cartDi(i).some(c=>c.flat().includes(x)));if(!l.length)continue;
    const x=caso1(l);S.z[i]=[...(S.z[i]||[]),x];t.push(`${nome(i)} perde il ${x}`)}
   evento(n,t.length?elenco(t)+". Per riaverlo deve uscire di nuovo.":"Chi ce l'ha non aveva ancora niente da perdere.")}
@@ -288,12 +288,14 @@ function scelta(a,b){const {n,a:io}=S.e||{};if(!io||!bersagli(n,io).includes(a))
  if(opz.voce)parla(S.e.x);salva();disegna();if(!$(".ov")||$(".ov .evn"))mostraEvento()}
 function salta(){evento(S.e.n,"Si va avanti senza fare niente.");salva();disegna();chiudi();ricontrolla()}
 const PEGNI=[p=>`${p} fa il fantasma: fino al prossimo premio parla solo con voce d'oltretomba.`,p=>`Elogio funebre di ${p}: dieci secondi, lo recita ${p} e lo inventa chi gli sta a sinistra.`,p=>`${p} fa la statua finché non escono altri tre numeri.`,p=>`Ultime volontà di ${p}: lascia in eredità a qualcuno una cosa che ha addosso, fino a fine partita.`];
+/* S.mt.m: per ogni morto, chi dice di averlo sentito parlare. Pagato il pegno si torna in vita */
+const morti=()=>S.mt?Object.keys(S.mt.m):[];
 const servono=()=>Math.min(2,Object.keys(S.p).length-1);
 /* se il morto è stato beccato, appena lo schermo è libero scatta il pegno */
 function ricontrolla(){if($(".ov"))return;
  if(S.e&&S.e.a)return mostraEvento();
- if(S.mt&&S.mt.a.length>=servono()){const p=nome(S.mt.i),l=[...PEGNI];if(S.q&&S.m&&S.v.length<5)l.push(p=>(S.m[4]+=S.q,`${p} mette altri ${euro(S.q)} nel premio della tombola.`));
-  S.mt=null;evento(48,"Ha parlato! "+caso1(l)(p));if(opz.voce)parla(S.e.x);salva();disegna();return mostraEvento()}
+ const mm=S.mt&&morti().find(i=>S.mt.m[i].length>=servono());if(mm){const p=nome(mm),l=[...PEGNI];if(S.q&&S.m&&S.v.length<5)l.push(p=>(S.m[4]+=S.q,`${p} mette altri ${euro(S.q)} nel premio della tombola.`));
+  delete S.mt.m[mm];if(!morti().length)S.mt=null;evento(48,"Ha parlato! "+caso1(l)(p));if(opz.voce)parla(S.e.x);salva();disegna();return mostraEvento()}
  seguiAuto()}
 function mostraEvento(){stopAuto();const e=S.e,mio=e.a&&e.a===IO.i;
  finestra(`<div class="evn">${pal(nascosti().has(e.n)?"?":e.n)}</div><h3>${SMO[e.n-1]}</h3><p class="escl" role="status">${esc(e.x)}</p>${mio?sceltaH():""}${e.a?`<div class="row"><button class="g" data-a="acaso">Decide il caso</button><button class="g" data-a="salta">Salta</button></div>`:`<button data-a="avanti">Si va avanti</button>`}`);
@@ -307,7 +309,7 @@ function festa(k){
 const pulisci=()=>["x","z","e","ga","mt","so","b","sa"].forEach(k=>delete S[k]);
 function nuovaPartita(){stopAuto();S.p={...S.p,...S.w};S.w={};S.g++;S.on=false;S.d=[];S.v=[];S.m=null;pulisci();TAB=0;salva();disegna()}
 function apriTavolo(vecchio){
- MODE="host";if(vecchio){S=vecchio.S;opz=vecchio.opz;if(!("sp" in S)){S.sp=false;S.v.forEach(v=>{if(v[2]>=0)v[2]+=posto(v[1][0])*6})}if(S.on&&S.q&&!S.m)S.m=dividi(piatto(),quanti(),taglio(piatto(),S.q,quanti()))}else S={code:sigla(6),ts:0,g:1,on:false,d:[],p:{},w:{},v:[],q:0,sp:false,rm:{}};
+ MODE="host";if(vecchio){S=vecchio.S;opz=vecchio.opz;if(S.mt&&!S.mt.m)S.mt=null;if(!("sp" in S)){S.sp=false;S.v.forEach(v=>{if(v[2]>=0)v[2]+=posto(v[1][0])*6})}if(S.on&&S.q&&!S.m)S.m=dividi(piatto(),quanti(),taglio(piatto(),S.q,quanti()))}else S={code:sigla(6),ts:0,g:1,on:false,d:[],p:{},w:{},v:[],q:0,sp:false,rm:{}};
  IO=caricaIo("h");collega(tVoci(S.code),ricevi);salva();disegna();if(S.on)ricontrolla()}
 
 /* ---- giocatore ---- (anche sul telefono che tiene il tabellone: lì il messaggio non passa dalla rete) */
@@ -390,7 +392,7 @@ const cartHTML=(c,i,seg,tocca,solo=-1,gia)=>`<div class="crt" style="--k:${COL[i
 const palS=(da,a)=>{const b=nascosti();return S.d.slice(da,a).reverse().map(n=>pal(b.has(n)?"?":n,"s")).join("")};
 const palG=(u,c)=>pal(nascosti().has(u)?"?":u,c);
 /* gli effetti in corso, in parole */
-const stati=()=>!S.sp||finita()?"":[S.mt&&`${nome(S.mt.i)} è morto: non può parlare`,S.ga&&attivo(S.ga.s)&&`${nome(S.ga.i)} è in prigione, ${resta(S.ga.s)}`,attivo(S.b)&&`Si gioca al buio, ${resta(S.b)}`,attivo(S.so)&&`Cartelle capovolte, ${resta(S.so)}`].filter(Boolean).map(t=>`<div class="stato">${esc(t)}</div>`).join("");
+const stati=()=>!S.sp||finita()?"":[S.mt&&`${elenco(morti().map(nome))}: ${morti().length>1?"morti, non possono":"morto, non può"} parlare`,S.ga&&attivo(S.ga.s)&&`${nome(S.ga.i)} è in prigione, ${resta(S.ga.s)}`,attivo(S.b)&&`Si gioca al buio, ${resta(S.b)}`,attivo(S.so)&&`Cartelle capovolte, ${resta(S.so)}`].filter(Boolean).map(t=>`<div class="stato">${esc(t)}</div>`).join("");
 const speH=()=>`<ul class="spe">${Object.entries(SPE).map(([n,t])=>`<li><b>${n}, ${SMO[n-1]}:</b> ${t}</li>`).join("")}</ul>`;
 const smo=n=>`${SMO[n-1]}<small>${dia().n}: ${esc(dia().s[n-1])}</small>`;
 const premi=()=>`<ul class="prem">${PRE.slice(0,quanti()).map((p,k)=>`<li class="${S.on&&k===S.v.length?"ora":""}"><b>${p}</b>${S.v[k]?esc(nome(S.v[k][1][0]))+(premio(k)?" · "+euro(premio(k)):""):premio(k)?euro(premio(k)):S.on&&k===S.v.length?"in gioco":"&nbsp;"}</li>`).join("")}</ul>`;
@@ -433,7 +435,7 @@ function vCarte(){ // partita in corso, sul telefono
  const u=ultimo(),pop=u!==palPrima?"pop":"";palPrima=u;const seg=segni(),cc=cartDi(IO.i),us=usate(IO.i),k=S.v.length,w=!finita()&&vince(IO.i,k,seg),att=!finita()&&IO.ch[S.g+"/"+k],ap=$("details")&&$("details").open,ap2=app.querySelectorAll("details")[1]?.open;
  app.innerHTML=`<div class="pg col" style="padding-top:0"><div class="testa">${palG(u,pop)}<div class="smo" aria-live="polite">${u?smo(u):"Tra poco il primo numero"}</div><div class="ult4">${palS(-6,-1)}</div></div>
  ${finita()?`<h2>Fine della partita</h2>${premi()}<p class="dim">${MODE==="host"?"":"Resta qui: la prossima parte dal tabellone."}</p>`:`<p class="gio">Si gioca per <b>${PRE[k]}</b>${premio(k)?": "+euro(premio(k)):""}${us.size&&k<4?`<br><small>La riga gialla ha appena vinto ${PRE[k-1].toLowerCase()}: per ${PRE[k].toLowerCase()} non vale${k<3?", poi torna buona":""}.</small>`:""}${us.size&&k===5?"<br><small>La cartella gialla ha già fatto tombola: per il tombolino non vale.</small>":""}</p>`}
- ${stati()}${S.mt&&S.mt.i!==IO.i?`<button class="g" data-a="accusa" ${IO.ac===S.mt.c?"disabled":""}>${esc(nome(S.mt.i))} ha parlato! ${S.mt.a.length?`(${S.mt.a.length} su ${servono()})`:""}</button>`:""}
+ ${stati()}${morti().some(i=>i!==IO.i)?`<div class="row">${morti().filter(i=>i!==IO.i).map(i=>`<button class="g" data-mo="${i}" ${IO.ac&&IO.ac.includes(S.mt.c+i)?"disabled":""}>${esc(nome(i))} ha parlato! ${S.mt.m[i].length?`(${S.mt.m[i].length} su ${servono()})`:""}</button>`).join("")}</div>`:""}
  ${cc.map((c,i)=>{const n=mano(IO.i)[i],o=padrone(n);return(o!==IO.i?`<div class="era">Era di ${esc(nome(o))}</div>`:"")+cartHTML(c,i,seg,!IO.auto&&!finita(),-1,us)}).join("")}
  <div class="col" style="gap:8px"><span>Con cosa copri i numeri?</span>${segniH()}</div>
  <label class="r">Segna i numeri da solo<input type="checkbox" id="ia" ${IO.auto?"checked":""}></label>
@@ -488,7 +490,6 @@ const AZ={
  vista(){TAB=1-TAB;disegna();scrollTo(0,0)},
  chiudi(){chiudi();disegna();if(MODE==="host"){if(S.on)ricontrolla()}else if(S&&S.e&&S.e.a===IO.i&&!(IO.sc&&IO.sc.c===S.e.c))chiediScelta()},
  avanti(){stopAuto();chiudi();ricontrolla()},acaso(){scelta(caso1(bersagli(S.e.n,S.e.a)))},salta(){salta()},
- accusa(){IO.ac=S.mt.c;const o={k:"a",i:IO.i,g:S.g,c:S.mt.c};salvaIo();disegna();invia(o).catch(()=>{delete IO.ac;avviso("Non è partito: riprova");disegna()})},
  voce(){const k=S.v.length;if(finita())return avviso("I premi sono finiti");stopAuto();const l=Object.keys(S.p).filter(i=>vince(i,k,usciti(i)));
   finestra(`<h3>Chi ha fatto ${PRE[k].toLowerCase()}?</h3><p>${l.length?"Queste persone ce l'hanno davvero:":"Sui telefoni non ce l'ha ancora nessuno."}</p><div class="row">${l.map(i=>`<button data-dai="${i}">${esc(nome(i))}</button>`).join("")}<button class="g" data-dai="*">Cartella di carta</button></div><button class="g" data-a="avanti">Nessuno, si va avanti</button>`)},
  menu(){stopAuto();finestra(`<h3>Tavolo ${S.code}</h3><label class="r" style="width:100%">Estrazione<select id="oa">${[0,8,12,18].map(n=>`<option value="${n}" ${n===opz.auto?"selected":""}>${n?`Ogni ${n} secondi`:"A mano"}</option>`).join("")}</select></label><label class="r" style="width:100%">Voce che legge i numeri<input type="checkbox" id="ov2" ${opz.voce?"checked":""}></label><button data-a="avanti">Torna al gioco</button><button class="g" data-a="ricomincia">Ricomincia da capo</button>`)},
@@ -501,6 +502,7 @@ document.addEventListener("click",e=>{sveglio();const b=e.target.closest("button
   if(MODE==="host"||ch.vivo())if(!S.d.includes(n)){b.classList.remove("no");void b.offsetWidth;b.classList.add("no");return avviso(`Il ${n} non è ancora uscito`)}
   const l=IO.segni[S.g]||[];IO.segni={[S.g]:l.includes(n)?l.filter(x=>x!==n):[...l,n]};salvaIo();disegna();const f=$(`[data-n="${n}"]`);f&&f.focus({preventScroll:true})}
  else if(d.mk){IO.mk=d.mk;store.set("tombola-segno",d.mk);document.body.dataset.mk=d.mk;if(vista!=="entra")salvaIo();b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))}
+ else if(d.mo){const c=S.mt.c,q=c+d.mo;IO.ac=[...(IO.ac||[]).filter(x=>x.startsWith(c)),q];salvaIo();disegna();invia({k:"a",i:IO.i,g:S.g,c,m:d.mo}).catch(()=>{IO.ac=IO.ac.filter(x=>x!==q);avviso("Non è partito: riprova");disegna()})}
  else if(d.sp){pr.sp=d.sp==="1";prepara()}
  else if(d.sc){if(S.e.n===79&&libere(IO.i).length>1){scA=d.sc;chiediScelta()}else scegli(d.sc)}
  else if(d.cd)scegli(scA,+d.cd)
