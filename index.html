@@ -62,6 +62,7 @@ form.cod{display:flex;gap:10px}form.cod input{text-transform:uppercase;letter-sp
 .sx{display:flex;flex-direction:column;gap:clamp(6px,1.8vh,18px);min-height:0}
 .sx .pal{--d:min(38vh,23vw)}
 .smo{font:clamp(17px,3.6vh,38px)/1.1 var(--slab);color:var(--giallo);min-height:2.2em}
+.smo small{display:block;font:600 max(14px,.58em)/1.25 Figtree,system-ui,sans-serif;color:var(--carta);margin-top:4px}
 .prima{display:flex;gap:6px;flex-wrap:wrap}.prima .pal{--d:clamp(30px,6vh,52px)}
 .sx .cmd{margin-top:auto;display:grid;gap:8px;grid-template-columns:1fr auto}.sx .cmd .big{grid-column:1/-1}
 .big{font:clamp(20px,3.4vh,32px)/1 var(--slab);min-height:clamp(52px,9vh,84px)}
@@ -90,7 +91,7 @@ form.cod{display:flex;gap:10px}form.cod input{text-transform:uppercase;letter-sp
 .crt button,.crt span{border:solid var(--k);border-width:0 1.5px 1.5px 0;border-radius:0;min-height:0;height:clamp(44px,12vw,58px);padding:0;background:none;color:var(--ink);font:clamp(17px,5vw,25px)/1 var(--slab);position:relative;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .crt span.v{background:color-mix(in srgb,var(--k) 20%,var(--carta))}
 .crt .m::before{content:"";position:absolute;width:100%;max-width:54px;aspect-ratio:1.2;border-radius:58% 42% 48% 52%/62% 56% 44% 38%;background:radial-gradient(ellipse at 34% 26%,#c9774c,#8c3c22 58%,#6d2a17);transform:rotate(var(--r))}
-.crt .m b{position:relative;color:#fff}.crt b{font-weight:400}
+.crt .m b{position:relative;color:#fff}.crt b{font-weight:400}.crt .gia{background:#ffdf8a!important}
 .crt .no{animation:no .3s}@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .quante{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.quante button{padding:0;background:var(--panno2);color:var(--carta);font:22px/1 var(--slab)}.quante [aria-pressed=true]{background:var(--giallo);color:var(--ink)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
@@ -115,6 +116,16 @@ details .tab{aspect-ratio:1.2;grid-template-rows:repeat(3,minmax(0,1fr)) 8px rep
 "use strict";
 /* ============ DATI ============ */
 const SMO="L'Italia|La bambina|La gatta|Il maiale|La mano|Quella che guarda per terra|Il vaso|La Madonna|La figliolanza|I fagioli|I topolini|Il soldato|Sant'Antonio|L'ubriaco|Il ragazzo|Il sedere|La disgrazia|Il sangue|La risata|La festa|La donna nuda|Il matto|Lo scemo|Le guardie|Natale|Nannina|Il vaso da notte|Il seno|Il papà dei bambini|Le palle del tenente|Il padrone di casa|Il capitone|Gli anni di Cristo|La testa|L'uccellino|Le nacchere|Il frate|Le botte|La corda al collo|L'ernia|Il coltello|Il caffè|La donna al balcone|La prigione|Il vino buono|I soldi|Il morto|Il morto che parla|Il pezzo di carne|Il pane|Il giardino|La mamma|Il vecchio|Il cappello|La musica|La caduta|Il gobbo|Il pacchetto|I peli|Il lamento|Il cacciatore|Il morto ammazzato|La sposa|La marsina|Il pianto|Le due zitelle|Il totano nella chitarra|La zuppa cotta|Sottosopra|Il palazzo|L'omaccio|La meraviglia|L'ospedale|La grotta|Pulcinella|La fontana|Le gambe delle donne|La bella ragazza|Il ladro|La bocca|I fiori|La tavola imbandita|Il maltempo|La chiesa|Le anime del purgatorio|La bottega|I pidocchi|I caciocavalli|La vecchia|La paura".split("|");
+/* a ogni numero cambia dialetto, uguale su tutti gli schermi: [nome, esclamazione per chi vince, tono, smorfia] */
+const DIA=[
+["Napoletano", "Uh, Maronna mia!", 1, "L'Italia|'A piccerella|'A gatta|'O puorco|'A mano|Chella ca guarda 'nterra|'O vasetto|'A Maronna|'A figliata|'E fasule|'E suricille|'O surdato|Sant'Antonio|'O 'mbriaco|'O guaglione|'O culo|'A disgrazia|'O sanghe|'A resata|'A festa|'A femmena annura|'O pazzo|'O scemo|'E gguardie|Natale|Nanninella|'O cantero|'E zzizze|'O pate d''e criature|'E ppalle d''o tenente|'O padrone 'e casa|'O capitone|Ll'anne 'e Cristo|'A capa|L'aucelluzzo|'E castagnelle|'O monaco|'E mmazzate|'A funa 'nganna|'A paposcia|'O curtiello|'O ccafè|'Onna Pereta fore 'o barcone|'E ccancelle|'O vino bbuono|'E denare|'O muorto|'O muorto che parla|'O piezzo 'e carne|'O ppane|'O ciardino|'A mamma|'O viecchio|'O cappiello|'A museca|'A caruta|'O scartellato|'O paccotto|'E pile|'O lamento|'O cacciatore|'O muorto acciso|'A sposa|'A sciammeria|'O chianto|'E ddoie zetelle|'O totaro int''a chitarra|'A zuppa cotta|Sott'e 'ncoppa|'O palazzo|L'ommo 'e niente|'A maraviglia|'O spitale|'A rotta|Pulecenella|'A funtana|'E ccosce d''e ffemmene|'A bella figliola|'O mariuolo|'A vocca|'E sciure|'A tavula 'mbandita|'O maletiempo|'A cchiesa|Ll'aneme d''o priatorio|'A puteca|'E perucchie|'E casecavalle|'A vecchia|'A paura"],
+["Milanese", "Uè, che roba!", 0.92, "L'Italia|La tosetta|La gatta|El porscell|La man|Quella che la guarda in terra|El vas|La Madonna|La fiolada|I fasoeu|I rattin|El soldaa|Sant'Antoni|El ciocch|El bagai|El cuu|La disgrazia|El sangh|La rida|La festa|La donna biotta|El matt|El tarlucch|I ghisa|Natal|La Nannina|El vas de nott|I tett|El pà di fioeu|I ball del tenent|El padron de cà|El bisson|I ann del Signor|El coo|L'usellin|I castagnett|El fraa|I bott|La corda al coll|L'ernia|El cortell|El cafè|La sciura al balcon|San Vittur|El vin bon|I danee|El mort|El mort che 'l parla|El tòcch de carna|El pan|El giardin|La mamma|El vecc|El cappell|La musica|El borlon|El gobb|El pacchett|I pel|El piangiott|El cacciador|El mort mazzaa|La sposa|La marsina|El piang|I dò zitell|El pess in la chitarra|La zuppa cotta|Sottsora|El palazz|El balòss|La meraviglia|L'ospedaa|La grotta|El Pulcinella|La fontana|I gamb di donn|La bella tosa|El lader|La bocca|I fior|La tavola pareggiada|El temp brutt|La gesa|I anim del purgatori|La bottega|I pioeucc|I formagg|La veggia|La paura"],
+["Siciliano", "Bedda matri!", 0.96, "L'Italia|'A picciridda|'A jatta|'U porcu|'A manu|Chidda ca talìa 'n terra|'U vasu|'A Madonna|'A figghiata|'I fasoli|'I surciteddi|'U surdatu|Sant'Antuninu|'U 'mbriacu|'U picciottu|'U culu|'A disgrazia|'U sangu|'A risata|'A festa|'A fìmmina nuda|'U pazzu|'U babbu|'I sbirri|Natali|Nannina|'U cantaru|'I minni|'U patri d''i picciriddi|'I baddi d''u tenenti|'U patruni di casa|'U capituni|L'anni di Cristu|'A testa|L'aceddu nicu|'I castagnetti|'U monacu|'I lignati|'A corda 'n coddu|L'ernia|'U cuteddu|'U cafè|'A fìmmina ô balcuni|'A galera|'U vinu bonu|'I picciuli|'U mortu|'U mortu ca parra|'U pezzu di carni|'U pani|'U jardinu|'A matri|'U vecchiu|'U cappeddu|'A musica|'A caduta|'U jimmurutu|'U pacchiteddu|'I pila|'U lamentu|'U cacciaturi|'U mortu ammazzatu|'A zita|'A marsina|'U chiantu|'I dui schetti|'U tòtanu ntâ chitarra|'A zuppa cotta|Suttasupra|'U palazzu|L'omu di nenti|'A maravigghia|'U spitali|'A grutta|Pulicinella|'A funtana|'I jammi d''i fìmmini|'A bedda carusa|'U latru|'A vucca|'I ciuri|'A tavula cunzata|'U malutempu|'A chiesa|L'armi d''u priatoriu|'A putìa|'I pidocchi|'I caciocavaddi|'A vecchia|'U scantu"],
+["Romano", "Ammazza, aò!", 1.02, "L'Itaglia|'A pupa|'A gatta|Er majale|'A mano|Quella che guarda pe' tera|Er vaso|'A Madonna|'A fijata|Li facioli|Li sorcetti|Er sordato|Sant'Antonio|L'imbriaco|Er regazzino|Er culo|'A disgrazzia|Er sangue|'A risata|'A festa|'A donna gnuda|Er matto|Er fregnone|'E guardie|Natale|Nannina|Er pitale|'E zinne|Er padre de li pupi|'E palle der tenente|Er padrone de casa|Er capitone|L'anni de Cristo|'A capoccia|L'ucelletto|'E nacchere|Er frate|'E bòtte|'A corda ar collo|L'ernia|Er cortello|Er caffè|'A donna ar barcone|Er gabbio|Er vino bbono|Li sordi|Er morto|Er morto che parla|Er pezzo de ciccia|Er pane|Er giardino|'A mamma|Er vecchio|Er cappello|'A musica|'A cascata|Er gobbo|Er pacchetto|Li peli|Er lamento|Er cacciatore|Er morto ammazzato|'A sposa|'A marsina|Er pianto|'E du' zitelle|Er totano ne 'a chitara|'A zuppa cotta|Sottosopra|Er palazzo|L'omaccio|'A maravija|Lo spedale|'A grotta|Purcinella|'A fontana|'E cosce de 'e donne|'A bella fija|Er ladro|'A bocca|Li fiori|'A tavola apparecchiata|Er tempaccio|'A chiesa|L'anime der purgatorio|'A bottega|Li pidocchi|Li caciocavalli|'A vecchia|'A fifa"],
+["Marchigiano", "Madonna mia, che robba!", 0.95, "L'Itaglia|La fandella|La gatta|Lu porcu|La ma'|Quella che guarda pe' tera|Lu vasu|La Madonna|La fijata|Li facioli|Li surgitti|Lu surdatu|Sand'Andò|Lu 'mbriacu|Lu vardasciu|Lu culu|La disgrazia|Lu sangue|La risata|La festa|La donna gnuda|Lu mattu|Lu tontu|Le guardie|Natà|Nannina|Lu pitale|Le zinne|Lu babbu de li fiji|Le palle de lu tenente|Lu padró de casa|Lu capitó|L'anni de Cristu|La capoccia|L'ucillittu|Le nacchere|Lu frate|Le botte|La corda a lu collu|L'ernia|Lu curtellu|Lu caffè|La donna a lu balcó|La galera|Lu vì bonu|Li quatrì|Lu mortu|Lu mortu che parla|Lu pezzu de carne|Lu pa'|L'ortu|La mamma|Lu vecchiu|Lu cappellu|La musica|La cascata|Lu gobbu|Lu pacchettu|Li pili|Lu lamendu|Lu cacciatore|Lu mortu 'mmazzatu|La sposa|La marsina|Lu piandu|Le do' zitelle|Lu totanu su la chitara|La zuppa cotta|Sottosopre|Lu palazzu|L'omacciu|La maravija|Lu spedale|La grotta|Pulginella|La fondana|Le gambe de le donne|La bella fijola|Lu latru|La vocca|Li fiuri|La taula 'pparecchiata|Lu tembacciu|La chiesa|L'anime de lu purgatoriu|La vuttega|Li pidocchi|Li caciocavalli|La vecchia|La paura"],
+["Veneto", "Ostrega!", 1.04, "L'Italia|La putea|La gata|El mas-cio|La man|Quea che varda par tera|El vaso|La Madona|La fiolansa|I fasoi|I sorseti|El soldà|Sant'Antonio|L'imbriago|El toso|El culo|La disgrassia|El sangue|La ridada|La festa|La dona nuda|El mato|El mona|Le guardie|Nadal|Nanina|El bocal|Le tete|El papà dei putei|Le bale del tenente|El paron de casa|El bisato|I ani de Cristo|La testa|L'oseeto|Le nacare|El frate|Le bote|La corda al colo|L'ernia|El corteo|El cafè|La dona sul pergolo|La preson|El vin bon|I schei|El morto|El morto che parla|El toco de carne|El pan|El giardin|La mama|El vecio|El capeo|La musica|La cascada|El gobo|El pacheto|I peli|El lamento|El cassador|El morto copà|La sposa|La marsina|El pianto|Le do zitee|El totano nea chitara|La supa cota|Sotosora|El palasso|L'omaso|La maraveja|L'ospedal|La grota|Pulcinea|La fontana|Le gambe dee done|La bea tosa|El ladro|La boca|I fiori|La tola parecià|El tempo bruto|La ciesa|Le aneme del purgatorio|La botega|I peoci|I caciocavai|La vecia|La paura"],
+["Toscano", "Maremma maiala!", 1, "L'Italia|La bimba|La gatta|I' maiale|La mano|Quella he guarda per terra|I' vaso|La Madonna|La figliolanza|I fagioli|I topini|I' sordato|Sant'Antonio|I' briaho|I' bimbo|I' culo|La disgrazia|I' sangue|La risata|La festa|La donna gnuda|I' matto|I' grullo|Le guardie|Natale|Nannina|I' pitale|Le poppe|I' babbo de' bimbi|Le palle de' tenente|I' padrone di hasa|I' hapitone|Gl'anni di Hristo|La zucca|L'uccellino|Le nacchere|I' frate|Le botte|La horda a' collo|L'ernia|I' hortello|I' haffè|La donna a' barcone|La galera|I' vino bono|I quattrini|I' morto|I' morto he parla|I' pezzo di ciccia|I' pane|I' giardino|La mamma|I' vecchio|I' happello|La musiha|La haduta|I' gobbo|I' pacchetto|I peli|I' lamento|I' hacciatore|I' morto ammazzato|La sposa|La marsina|I' pianto|Le du' zitelle|I' totano nella hitarra|La zuppa hotta|Sottosopra|I' palazzo|L'omaccio|La meraviglia|Lo spedale|La grotta|Purcinella|La fontana|Le gambe delle donne|La bella bimba|I' ladro|La bocca|I fiori|La tavola apparecchiata|I' tempaccio|La hiesa|L'anime de' purgatorio|La bottega|I pidocchi|I haciocavalli|La vecchia|La paura"]].map(([n,e,t,s])=>({n,e,t,s:s.split("|")}));
+const dia=()=>DIA[(Math.max(0,S.d.length-1)+S.g)%DIA.length];
 const PRE=["Ambo","Terno","Quaterna","Cinquina","Tombola"],SERVE=[2,3,4,5,15],QUOTA=[10,15,20,25,30];
 const COL=["#c8452f","#2f7d5b","#2d6ca8","#b5761a","#8a4a8f","#3b8790"],MAXG=30,SEI=[1,2,3,4,5,6];
 const $=s=>document.querySelector(s),app=$("#app");
@@ -149,10 +160,12 @@ function serie(seme){
   return t})}
 const cartelle=(code,g,id,n,s)=>serie([code,g,id,s].join("/")).slice(0,n);
 const cartDi=id=>S.p[id]?cartelle(S.code,S.g,id,S.p[id][1],S.p[id][2]):[];
-/* la cartella (e la riga) con cui si vince il premio k, oppure null */
-function vince(cc,k,usciti){for(let i=0;i<cc.length;i++){const c=cc[i];
-  if(k===4){if(c.flat().every(n=>!n||usciti.has(n)))return{i,r:-1}}
-  else for(let r=0;r<3;r++)if(c[r].filter(n=>n&&usciti.has(n)).length>=SERVE[k])return{i,r}}return null}
+/* le righe di un giocatore che hanno già vinto un premio: non valgono per i premi dopo (la tombola è della cartella intera, quindi non c'entra) */
+const usate=id=>new Set(S.v.filter(v=>v[1][0]===id&&v[3]>=0).map(v=>v[2]+"/"+v[3]));
+/* dove si vince il premio k: {i: cartella, r: riga}, oppure null. Se vanno bene più righe si usa quella con meno numeri, così le altre restano buone */
+function vince(id,k,usciti){const us=usate(id);let m=null;
+ cartDi(id).forEach((c,i)=>{if(k===4){if(!m&&c.flat().every(n=>!n||usciti.has(n)))m={i,r:-1}}
+  else c.forEach((x,r)=>{const q=x.filter(n=>n&&usciti.has(n)).length;if(q>=SERVE[k]&&!us.has(i+"/"+r)&&(!m||q<m.q))m={i,r,q}})});return m}
 
 /* ============ RETE ============ (tre servizi uguali, si manda a tutti e si ascoltano tutti) */
 const SRV=["https://ntfy.envs.net/","https://ntfy.adminforge.de/","https://ntfy.sh/"];
@@ -194,9 +207,10 @@ function ricevi(o){ // messaggi dai telefoni
   if(S.on){if(S.p[i])return;S.w[i]=[n,c,s,t]}else S.p[i]=[n,c,s,t];
   salva();disegna()}
  else if(o.k==="c"&&o.g===S.g&&S.on&&Number.isInteger(o.n)&&o.n<=S.d.length)assegna(i,o.w,o.n)}
-function assegna(i,k,n){ // vale se è il premio in gioco, oppure se l'ha fatto con lo stesso numero di chi l'ha già preso
- if(!Number.isInteger(k)||k<0||k>4||k>S.v.length||i!=="*"&&(!S.p[i]||!vince(cartDi(i),k,new Set(S.d.slice(0,n)))))return;
- const v=S.v[k];if(v){if(n>v[0]||v[1].includes(i))return;v[1].push(i)}else S.v.push([n,[i]]);
+function assegna(i,k,n){ // vince la prima chiamata buona che arriva al tabellone: niente pareggi
+ if(k!==S.v.length||k>4)return;const w=i==="*"?null:S.p[i]?vince(i,k,new Set(S.d.slice(0,n))):0;
+ if(i!=="*"&&!w)return;
+ S.v.push([S.d.length,[i],w?w.i:-1,w?w.r:-1]);
  stopAuto();salva();disegna();festa(k)}
 function estrai(){
  if(!S.on||finita()||S.d.length>=90||Date.now()<fermo)return;fermo=Date.now()+900;
@@ -205,9 +219,9 @@ function estrai(){
 const stopAuto=()=>{clearTimeout(autoT);autoT=null};
 function seguiAuto(){stopAuto();if(opz.auto&&S.on&&!finita()&&S.d.length<90&&!$("#ov").firstChild)autoT=setTimeout(estrai,opz.auto*1000)}
 function festa(k){
- suono("vinto");const [n,ids]=S.v[k],id=ids.find(x=>x!=="*"),cc=id?cartDi(id):[],us=new Set(S.d.slice(0,n)),w=id&&vince(cc,k,us);
- if(opz.voce)parla(PRE[k]+"! "+elenco(ids.map(nome)));
- finestra(`<h2>${PRE[k]}!</h2><h3>${esc(elenco(ids.map(nome)))}</h3>${S.q?`<p>${ids.length>1?"A testa ":""}${euro(premio(k)/ids.length)}</p>`:""}${w?cartHTML(cc[w.i],w.i,us,false,w.r):""}<button data-a="${k===4?"chiudi":"avanti"}">${k===4?"Vedi i vincitori":"Si va avanti"}</button>`)}
+ suono("vinto");const [n,[id],i,r]=S.v[k],c=i>=0&&cartDi(id)[i],us=new Set(S.d.slice(0,n));
+ if(opz.voce)parla(dia().e+" "+PRE[k]+"! "+nome(id),dia());
+ finestra(`<h2>${PRE[k]}!</h2><h3>${esc(nome(id))}</h3>${S.q?`<p>${euro(premio(k))}</p>`:""}${c?cartHTML(c,i,us,false,r):""}<button data-a="${k===4?"chiudi":"avanti"}">${k===4?"Vedi i vincitori":"Si va avanti"}</button>`)}
 function nuovaPartita(){stopAuto();S.p={...S.p,...S.w};S.w={};S.g++;S.on=false;S.d=[];S.v=[];TAB=0;salva();disegna()}
 function apriTavolo(vecchio){
  MODE="host";if(vecchio){S=vecchio.S;opz=vecchio.opz}else S={code:sigla(6),ts:0,g:1,on:false,d:[],p:{},w:{},v:[],q:0,rm:{}};
@@ -239,8 +253,9 @@ function novita(){const p=visto;visto=S;
  if(p&&p.g===S.g){
   if(S.d.length>p.d.length&&IO.voce)di(ultimo());
   S.v.forEach((v,k)=>{const v0=p.v[k]?p.v[k][1]:[],nu=v[1].filter(i=>!v0.includes(i));if(!nu.length)return;
-   if(nu.includes(IO.i)){suono("vinto");navigator.vibrate&&navigator.vibrate([200,80,200]);finestra(`<h2>${PRE[k]}!</h2><h3>Hai vinto${S.q?" "+euro(premio(k)/v[1].length):""}</h3><button data-a="chiudi">Evviva</button>`)}
-   else avviso(`${PRE[k]} di ${elenco(nu.map(nome))}`)})}
+   if(nu.includes(IO.i)){suono("vinto");navigator.vibrate&&navigator.vibrate([200,80,200]);finestra(`<h2>${PRE[k]}!</h2><h3>Hai vinto${S.q?" "+euro(premio(k)):""}</h3><button data-a="chiudi">Evviva</button>`)}
+   else avviso(IO.ch[S.g+"/"+k]?`${nome(nu[0])} ha chiamato prima di te: ${PRE[k]} a ${nome(nu[0])}`:`${PRE[k]} di ${nome(nu[0])}`)})}
+ const c=S.g+"/"+S.v.length;if(IO.ch[c]&&S.d.length>IO.ch[c])delete IO.ch[c]; // il tabellone è andato avanti: si può richiamare
  disegna()}
 
 /* ============ SUONI E VOCE ============ */
@@ -249,8 +264,11 @@ function suono(q){try{ac=ac||new (window.AudioContext||window.webkitAudioContext
  nota=(f,t,d,v,tipo)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(v,t0+t);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g).connect(ac.destination);o.start(t0+t);o.stop(t0+t+d)};
  if(q==="palla")for(let i=0;i<7;i++)nota(500+Math.random()*500,i*.045,.05,.09,"triangle");
  else [523,659,784,1047].forEach((f,i)=>nota(f,i*.13,i===3?.8:.25,.16,"triangle"))}catch(e){}}
-function parla(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}
-const di=n=>{if(MODE==="io"||opz.voce)parla(n+(n>9?". "+[...String(n)].join(", "):"")+". "+SMO[n-1])};
+/* i telefoni hanno solo voci italiane, senza accenti regionali: cambiano le parole, il tono e, se ce n'è più d'una, la voce */
+function parla(t,d){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/(^|[\s'])'+/g,"$1"));u.lang="it-IT";
+ const it=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)),vv=it.filter(v=>!/Eddy|Flo|Grand|Reed|Rocko|Sandy|Shelley/.test(v.name)),l=vv.length?vv:it;
+ if(l.length)u.voice=l[d?DIA.indexOf(d)%l.length:0];u.pitch=d?d.t:1;u.rate=.95;speechSynthesis.speak(u)}
+const di=n=>{if(MODE==="io"||opz.voce)parla(n+(n>9?". "+[...String(n)].join(", "):"")+". "+dia().s[n-1],dia())};
 /* lo schermo resta acceso */
 let wl=null;const sveglio=()=>{if(MODE&&!document.hidden&&(!wl||wl.released)&&navigator.wakeLock)navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){sveglio();if(ch)ch.rifai(true)}});
@@ -267,7 +285,8 @@ const chiudi=()=>$("#ov").innerHTML="";
 let palPrima=null;
 const pal=(n,c="")=>`<div class="pal ${c}">${n||""}</div>`;
 const tabHTML=()=>{const s=new Set(S.d),u=ultimo();let h="";for(let n=1;n<=90;n++){const r=Math.floor((n-1)/10),c=(n-1)%10;h+=`<i style="grid-area:${r+1+Math.floor(r/3)}/${c+1+(c>4)}" class="${n===u?"on ult":s.has(n)?"on":""}">${n}</i>`}return`<div class="tab">${h}</div>`};
-const cartHTML=(c,i,seg,tocca,solo=-1)=>`<div class="crt" style="--k:${COL[i]}"><div>${c.map((r,ri)=>solo>=0&&ri!==solo?"":r.map(n=>!n?'<span class="v"></span>':tocca?`<button data-n="${n}" aria-pressed="${seg.has(n)}" class="${seg.has(n)?"m":""}" style="--r:${n*47%28-14}deg"><b>${n}</b></button>`:`<span class="${seg.has(n)?"m":""}" style="--r:${n*47%28-14}deg"><b>${n}</b></span>`).join("")).join("")}</div></div>`;
+const cartHTML=(c,i,seg,tocca,solo=-1,gia)=>`<div class="crt" style="--k:${COL[i]}"><div>${c.map((r,ri)=>solo>=0&&ri!==solo?"":r.map(n=>!n?`<span class="v ${gia&&gia.has(i+"/"+ri)?"gia":""}"></span>`:tocca?`<button data-n="${n}" aria-pressed="${seg.has(n)}" class="${seg.has(n)?"m":""} ${gia&&gia.has(i+"/"+ri)?"gia":""}" style="--r:${n*47%28-14}deg"><b>${n}</b></button>`:`<span class="${seg.has(n)?"m":""} ${gia&&gia.has(i+"/"+ri)?"gia":""}" style="--r:${n*47%28-14}deg"><b>${n}</b></span>`).join("")).join("")}</div></div>`;
+const smo=n=>`${SMO[n-1]}<small>${dia().n}: ${esc(dia().s[n-1])}</small>`;
 const premi=()=>`<ul class="prem">${PRE.map((p,k)=>`<li class="${S.on&&k===S.v.length?"ora":""}"><b>${p}</b>${S.v[k]?esc(elenco(S.v[k][1].map(nome))):S.q?euro(premio(k)):S.on&&k===S.v.length?"in gioco":"&nbsp;"}</li>`).join("")}</ul>`;
 const LINK=c=>location.href.split("#")[0]+"#"+c;
 const bEstrai=()=>finita()?`<button class="big" data-a="nuova">Nuova partita</button>`:`<button class="big" data-a="estrai" ${S.d.length>=90?"disabled":""}>${S.d.length>=90?"Numeri finiti":S.d.length?"Estrai":"Estrai il primo"}</button>`;
@@ -298,17 +317,17 @@ function vSala(){const l=Object.entries(S.p),tot=l.reduce((a,x)=>a+x[1][1],0),io
 const quante=c=>`<div class="quante" role="group" aria-label="Quante cartelle">${SEI.map(n=>`<button type="button" data-c="${n}" aria-pressed="${n===c}">${n}</button>`).join("")}</div>`;
 
 function vTav(){const u=ultimo(),pop=u!==palPrima?"pop":"";palPrima=u;
- app.innerHTML=`<div class="tav"><section class="sx" aria-label="Estrazione">${pal(u,"pr "+pop)}<div class="smo" aria-live="polite">${u?SMO[u-1]:"Pronti?"}</div>
+ app.innerHTML=`<div class="tav"><section class="sx" aria-label="Estrazione">${pal(u,"pr "+pop)}<div class="smo" aria-live="polite">${u?smo(u):"Pronti?"}</div>
  <div class="prima">${S.d.slice(-7,-1).reverse().map(n=>pal(n,"s")).join("")}</div>
  <div class="cmd">${bEstrai()}${finita()?"":`<button class="g" data-a="voce">Vincita a voce</button>`}<button class="g" data-a="menu" aria-label="Altre opzioni">•••</button></div></section>
  <section class="dx" aria-label="Tabellone">${tabHTML()}${premi()}</section></div><div class="barra solop">${bEstrai()}${bVista()}</div>`;
  if(S.p[IO.i])$(".cmd").insertAdjacentHTML("beforeend",`<button class="g" data-a="vista" style="grid-column:1/-1">Le mie cartelle</button>`)}
 
 function vCarte(){ // partita in corso, sul telefono
- const u=ultimo(),pop=u!==palPrima?"pop":"";palPrima=u;const seg=segni(),cc=cartDi(IO.i),k=S.v.length,w=k<5&&vince(cc,k,seg),att=k<5&&IO.ch[S.g+"/"+k],ap=$("details")&&$("details").open;
- app.innerHTML=`<div class="pg col" style="padding-top:0"><div class="testa">${pal(u,pop)}<div class="smo" aria-live="polite">${u?SMO[u-1]:"Tra poco il primo numero"}</div><div class="ult4">${S.d.slice(-6,-1).reverse().map(n=>pal(n,"s")).join("")}</div></div>
- ${finita()?`<h2>Fine della partita</h2>${premi()}<p class="dim">${MODE==="host"?"":"Resta qui: la prossima parte dal tabellone."}</p>`:`<p class="gio">Si gioca per <b>${PRE[k]}</b>${S.q?": "+euro(premio(k)):""}</p>`}
- ${cc.map((c,i)=>cartHTML(c,i,seg,!IO.auto&&!finita())).join("")}
+ const u=ultimo(),pop=u!==palPrima?"pop":"";palPrima=u;const seg=segni(),cc=cartDi(IO.i),us=usate(IO.i),k=S.v.length,w=k<5&&vince(IO.i,k,seg),att=k<5&&IO.ch[S.g+"/"+k],ap=$("details")&&$("details").open;
+ app.innerHTML=`<div class="pg col" style="padding-top:0"><div class="testa">${pal(u,pop)}<div class="smo" aria-live="polite">${u?smo(u):"Tra poco il primo numero"}</div><div class="ult4">${S.d.slice(-6,-1).reverse().map(n=>pal(n,"s")).join("")}</div></div>
+ ${finita()?`<h2>Fine della partita</h2>${premi()}<p class="dim">${MODE==="host"?"":"Resta qui: la prossima parte dal tabellone."}</p>`:`<p class="gio">Si gioca per <b>${PRE[k]}</b>${S.q?": "+euro(premio(k)):""}${us.size&&k<4?`<br><small>Le righe gialle hanno già vinto: valgono solo per la tombola.</small>`:""}</p>`}
+ ${cc.map((c,i)=>cartHTML(c,i,seg,!IO.auto&&!finita(),-1,us)).join("")}
  <label class="r">Segna i numeri da solo<input type="checkbox" id="ia" ${IO.auto?"checked":""}></label>
  ${MODE==="io"?`<label class="r">Voce che legge i numeri<input type="checkbox" id="iv" ${IO.voce?"checked":""}></label>`:""}
  <details ${ap?"open":""}><summary>Numeri usciti: ${S.d.length}</summary>${tabHTML()}</details></div>`;
@@ -341,7 +360,7 @@ const AZ={
  estrai,nuova(){chiudi();nuovaPartita()},
  vista(){TAB=1-TAB;disegna();scrollTo(0,0)},
  chiudi(){chiudi();disegna()},avanti(){chiudi();seguiAuto()},
- voce(){const k=S.v.length;if(k>4)return avviso("I premi sono finiti");stopAuto();const us=new Set(S.d),l=Object.keys(S.p).filter(i=>vince(cartDi(i),k,us));
+ voce(){const k=S.v.length;if(k>4)return avviso("I premi sono finiti");stopAuto();const us=new Set(S.d),l=Object.keys(S.p).filter(i=>vince(i,k,us));
   finestra(`<h3>Chi ha fatto ${PRE[k].toLowerCase()}?</h3><p>${l.length?"Queste persone ce l'hanno davvero:":"Sui telefoni non ce l'ha ancora nessuno."}</p><div class="row">${l.map(i=>`<button data-dai="${i}">${esc(nome(i))}</button>`).join("")}<button class="g" data-dai="*">Cartella di carta</button></div><button class="g" data-a="avanti">Nessuno, si va avanti</button>`)},
  menu(){stopAuto();finestra(`<h3>Tavolo ${S.code}</h3><label class="r" style="width:100%">Estrazione<select id="oa">${[0,8,12,18].map(n=>`<option value="${n}" ${n===opz.auto?"selected":""}>${n?`Ogni ${n} secondi`:"A mano"}</option>`).join("")}</select></label><label class="r" style="width:100%">Voce che legge i numeri<input type="checkbox" id="ov2" ${opz.voce?"checked":""}></label><button data-a="avanti">Torna al gioco</button><button class="g" data-a="ricomincia">Ricomincia da capo</button>`)},
  ricomincia(){if(confirm("Annullo questa partita e do cartelle nuove a tutti?"))AZ.nuova()},

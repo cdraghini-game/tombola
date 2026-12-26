@@ -10,6 +10,7 @@ La tombola da giocare con i telefoni: https://cdraghini-game.github.io/tombola/
 
 - Tutto il gioco è in `index.html`, senza niente da compilare. Il sito si aggiorna con un push su `main`.
 - **Cartelle:** `serie(seme)` fa 6 cartelle con tutti i numeri da 1 a 90 una volta sola. Il seme è tavolo/partita/giocatore/cambio, quindi il tabellone ricalcola le cartelle di tutti e controlla da sé ogni vincita.
-- **Vincite:** una alla volta, in ordine. Chi fa lo stesso premio con lo stesso numero divide. «Vincita a voce» serve se un telefono non funziona o per le cartelle di carta.
+- **Vincite:** una alla volta, in ordine. Niente pareggi: vince la prima chiamata che arriva al tabellone. Una riga che ha già vinto un premio non vale per i premi dopo, tranne la tombola (`usate`). «Vincita a voce» serve se un telefono non funziona o per le cartelle di carta.
+- **Dialetti (`DIA`):** a ogni numero la smorfia cambia dialetto (napoletano, milanese, siciliano, romano, marchigiano, veneto, toscano). La voce è quella italiana del dispositivo: gli accenti regionali non esistono.
 - **Rete:** tabellone e telefoni si parlano attraverso tre servizi pubblici ntfy uguali tra loro (`SRV`): si manda a tutti e si ascoltano tutti. Il tabellone manda ogni volta lo stato intero, quindi un messaggio perso non fa danni. Una partita sono circa 100 messaggi: ntfy.sh ne accetta 250 al giorno, poi restano gli altri due.
 - **Prove** (Node e Playwright): `node prove/partita.js 1` e `node prove/partita.js 2`, indipendenti, anche insieme. Con `vero` in fondo usano la rete vera. Le foto vanno nella cartella `OUT`.
