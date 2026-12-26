@@ -339,7 +339,9 @@ setInterval(()=>{if(MODE!=="io"||!IO.dentro||document.hidden)return;
  if(!registrato()||S.p[IO.i]&&!S.on&&S.p[IO.i][3]<IO.t)spedisci();
  const k=S?S.v.length:9;if(S&&S.on&&!finita()&&IO.ch[S.g+"/"+k])chiama(k);
  if(S&&S.e&&S.e.a===IO.i&&IO.sc&&IO.sc.c===S.e.c)invia(IO.sc).catch(()=>{})},9000);
-const segni=()=>{const u=usciti(IO.i),b=nascosti();return new Set(IO.auto?[...u].filter(n=>!b.has(n)):(IO.segni[S.g]||[]).filter(n=>u.has(n)||MODE==="io"&&!ch.vivo()&&!S.d.includes(n)))};
+/* nell'edizione dispettosa si segna solo a mano */
+const daSolo=()=>IO.auto&&!S.sp;
+const segni=()=>{const u=usciti(IO.i),b=nascosti();return new Set(daSolo()?[...u].filter(n=>!b.has(n)):(IO.segni[S.g]||[]).filter(n=>u.has(n)||MODE==="io"&&!ch.vivo()&&!S.d.includes(n)))};
 function chiama(k){const c=S.g+"/"+k;if(!IO.ch[c])IO.ch[c]=S.d.length;disegna();
  invia({k:"c",i:IO.i,g:S.g,w:k,n:IO.ch[c]}).catch(()=>{invioKo=true;rete()})}
 function arriva(x){ // stato dal tabellone
@@ -436,9 +438,9 @@ function vCarte(){ // partita in corso, sul telefono
  app.innerHTML=`<div class="pg col" style="padding-top:0"><div class="testa">${palG(u,pop)}<div class="smo" aria-live="polite">${u?smo(u):"Tra poco il primo numero"}</div><div class="ult4">${palS(-6,-1)}</div></div>
  ${finita()?`<h2>Fine della partita</h2>${premi()}<p class="dim">${MODE==="host"?"":"Resta qui: la prossima parte dal tabellone."}</p>`:`<p class="gio">Si gioca per <b>${PRE[k]}</b>${premio(k)?": "+euro(premio(k)):""}${us.size&&k<4?`<br><small>La riga gialla ha appena vinto ${PRE[k-1].toLowerCase()}: per ${PRE[k].toLowerCase()} non vale${k<3?", poi torna buona":""}.</small>`:""}${us.size&&k===5?"<br><small>La cartella gialla ha già fatto tombola: per il tombolino non vale.</small>":""}</p>`}
  ${stati()}${morti().some(i=>i!==IO.i)?`<div class="row">${morti().filter(i=>i!==IO.i).map(i=>`<button class="g" data-mo="${i}" ${IO.ac&&IO.ac.includes(S.mt.c+i)?"disabled":""}>${esc(nome(i))} ha parlato! ${S.mt.m[i].length?`(${S.mt.m[i].length} su ${servono()})`:""}</button>`).join("")}</div>`:""}
- ${cc.map((c,i)=>{const n=mano(IO.i)[i],o=padrone(n);return(o!==IO.i?`<div class="era">Era di ${esc(nome(o))}</div>`:"")+cartHTML(c,i,seg,!IO.auto&&!finita(),-1,us)}).join("")}
+ ${cc.map((c,i)=>{const n=mano(IO.i)[i],o=padrone(n);return(o!==IO.i?`<div class="era">Era di ${esc(nome(o))}</div>`:"")+cartHTML(c,i,seg,!daSolo()&&!finita(),-1,us)}).join("")}
  <div class="col" style="gap:8px"><span>Con cosa copri i numeri?</span>${segniH()}</div>
- <label class="r">Segna i numeri da solo<input type="checkbox" id="ia" ${IO.auto?"checked":""}></label>
+ ${S.sp?"":`<label class="r">Segna i numeri da solo<input type="checkbox" id="ia" ${IO.auto?"checked":""}></label>`}
  ${MODE==="io"?`<label class="r">Voce che legge i numeri<input type="checkbox" id="iv" ${IO.voce?"checked":""}></label>`:""}
  <details ${ap?"open":""}><summary>Numeri usciti: ${S.d.length}</summary>${tabHTML()}</details>${S.sp?`<details><summary>Cosa fanno i numeri speciali</summary>${speH()}</details>`:""}</div>`;
  if(ap2&&app.querySelectorAll("details")[1])app.querySelectorAll("details")[1].open=true;
