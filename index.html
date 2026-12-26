@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tombola"><meta name="theme-color" content="#0d4538">
 <title>Tombola</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23d63f2a'/><circle cx='32' cy='32' r='20' fill='%23fcf4e0'/><text x='32' y='41' font-size='25' font-weight='900' font-family='sans-serif' text-anchor='middle' fill='%232b1d14'>90</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23a8662c'/><circle cx='31' cy='30' r='27' fill='%23e3ae6c'/><text x='32' y='41' font-size='25' font-weight='900' font-family='sans-serif' text-anchor='middle' fill='%232b1d14'>90</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -32,8 +32,10 @@ input[type=checkbox]{width:26px;height:26px;accent-color:var(--rosso);flex:none}
 #net{background:var(--giallo);color:var(--ink);padding:10px 16px;text-align:center;font-weight:600}
 
 /* pallina */
-.pal{--d:120px;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;background:var(--carta);box-shadow:inset 0 0 0 calc(var(--d)*.09) var(--rosso);color:var(--ink);font:calc(var(--d)*.44)/1 var(--slab);font-variant-numeric:tabular-nums}
-.pal.s{--d:42px;box-shadow:inset 0 0 0 3px #e2cfa4}
+.pal{--d:120px;width:var(--d);height:var(--d);border-radius:50%;flex:none;display:grid;place-items:center;color:#3a1c0c;text-shadow:0 1px 0 rgba(255,236,200,.55);
+ background:radial-gradient(ellipse 34% 22% at 34% 20%,rgba(255,250,235,.75),transparent),radial-gradient(circle at 42% 36%,transparent 42%,rgba(98,48,14,.5) 100%),repeating-radial-gradient(ellipse 130% 60% at 18% 118%,rgba(140,78,28,.2) 0 calc(var(--d)*.018),transparent calc(var(--d)*.034) calc(var(--d)*.07)),#e3ae6c;
+ box-shadow:inset 0 calc(var(--d)*-.05) calc(var(--d)*.09) rgba(80,36,8,.45),0 calc(var(--d)*.04) calc(var(--d)*.08) rgba(0,0,0,.4);font:calc(var(--d)*.44)/1 var(--slab);font-variant-numeric:tabular-nums}
+.pal.s{--d:42px}.pal u{text-decoration-thickness:.09em;text-underline-offset:.1em}
 .pal.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.3) rotate(-50deg)}}
 
@@ -301,7 +303,7 @@ let avT=null;function avviso(t){const m=$("#msg");m.textContent=t;m.hidden=false
 const finestra=h=>{$("#ov").innerHTML=`<div class="ov" role="dialog" aria-modal="true"><div>${h}</div></div>`;const b=$("#ov button");b&&b.focus({preventScroll:true})};
 const chiudi=()=>$("#ov").innerHTML="";
 let palPrima=null;
-const pal=(n,c="")=>`<div class="pal ${c}">${n||""}</div>`;
+const pal=(n,c="")=>`<div class="pal ${c}">${n===6||n===9?`<u>${n}</u>`:n||""}</div>`;
 const tabHTML=()=>{const s=new Set(S.d),u=ultimo();let h="";for(let n=1;n<=90;n++){const r=Math.floor((n-1)/10),c=(n-1)%10;h+=`<i style="grid-area:${r+1+Math.floor(r/3)}/${c+1+(c>4)}" class="${n===u?"on ult":s.has(n)?"on":""}">${n}</i>`}return`<div class="tab">${h}</div>`};
 const cartHTML=(c,i,seg,tocca,solo=-1,gia)=>`<div class="crt" style="--k:${COL[i]}"><div>${c.map((r,ri)=>solo>=0&&ri!==solo?"":r.map(n=>!n?`<span class="v ${gia&&gia.has(i+"/"+ri)?"gia":""}"></span>`:tocca?`<button data-n="${n}" aria-pressed="${seg.has(n)}" class="${seg.has(n)?"m":""} ${gia&&gia.has(i+"/"+ri)?"gia":""}" style="--r:${n*47%28-14}deg"><b>${n}</b></button>`:`<span class="${seg.has(n)?"m":""} ${gia&&gia.has(i+"/"+ri)?"gia":""}" style="--r:${n*47%28-14}deg"><b>${n}</b></span>`).join("")).join("")}</div></div>`;
 const smo=n=>`${SMO[n-1]}<small>${dia().n}: ${esc(dia().s[n-1])}</small>`;
