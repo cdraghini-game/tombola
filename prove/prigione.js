@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),path=require('path'),OUT=process.env.OUT|
  await p.route(/^https:/,r=>r.abort());await p.goto('file://'+path.resolve(__dirname,'../index.html'));
  const ko=(c,m)=>{if(!c)errs.push(m)};
  const cc=await p.evaluate(()=>{window.ko4=[];MODE='io';ch={vivo:()=>true,aperto:()=>true,rifai(){},sonda(){}};S={code:'AAAAAA',ts:1,g:1,on:true,sp:true,d:[],p:{ZZZZZZ:['Zia',1,0,1],YYYYYY:['Ugo',1,0,1]},w:[],v:[],q:0};IO=caricaIo('x');IO.i='ZZZZZZ';IO.dentro=true;
-  const c=cartDi('ZZZZZZ')[0].flat().filter(Boolean),altri=[];for(let n=1;n<=90&&altri.length<4;n++)if(!c.includes(n)&&![13,17,22,44,48,69,79,90].includes(n))altri.push(n);
+  const c=cartDi('ZZZZZZ')[0].flat().filter(Boolean),altri=[];for(let n=1;n<=90&&altri.length<4;n++)if(!c.includes(n)&&![13,17,22,33,44,48,69,71,79,90].includes(n))altri.push(n);
   S.d=[altri[0],44];arresta('ZZZZZZ',3);S.d.push(c[0]);ko4=[galera('ZZZZZZ')];S.d.push(c[1],altri[1]);ko4.push(galera('ZZZZZZ'));disegna();return{c,altri}});
  ko(await p.evaluate(()=>ko4.every(Boolean)),'esce prima di tre numeri');
  // chi è già dentro sconta la seconda pena dopo la prima
@@ -22,4 +22,9 @@ const {chromium}=require('playwright'),path=require('path'),OUT=process.env.OUT|
  await tocca(f.n[0]);ko(!await ha(f.n[0]),'segna sotto il fantasma un numero non uscito');ko(!/\d/.test(await p.locator('#msg').innerText()),'il messaggio svela il numero');
  await p.evaluate(n=>{S.d.push(n);disegna()},f.n[0]);await tocca(f.n[1]);await tocca(f.n[0]);ko(!await ha(f.n[0]),'due tentativi per estrazione');
  await p.evaluate(n=>{S.d.push(n);disegna()},cc.altri[0]);await tocca(f.n[0]);ko(await ha(f.n[0])&&await p.locator('.crt .fan').count()===1,'il fantasma non se ne va');
+ // 33: tutti liberi, i numeri si rivedono, via fantasmi e cacche
+ await p.evaluate(([a,b])=>{S.d=[44];S.gh=null;S.fa=null;IO.segni={};arresta('ZZZZZZ',3);S.d.push(a);infesta('ZZZZZZ');S.ca=['ZZZZZZ',2];S.mt={c:9,m:{ZZZZZZ:[]}};disegna()},cc.c);
+ ko(await p.locator('.crt .fan').count()===2&&await p.locator('.cac').count()===10&&!await vede(cc.c[0]),'preparazione del 33');
+ await p.evaluate(()=>{S.d.push(33);speciale(33);disegna()});ko(await p.locator('.crt .fan,.cac').count()===0&&await vede(cc.c[0]),'il 33 non libera');await tocca(cc.c[0]);ko(await ha(cc.c[0]),'dopo il 33 non si segna');ko(/i morti.*prigionieri.*fantasmi.*cacche/.test(await p.evaluate(()=>S.e.x)),'testo del 33');
+ console.log(await p.evaluate(()=>S.e.x));
  console.log('prigione: errori',errs);await b.close();process.exit(errs.length?1:0)})();
