@@ -18,7 +18,7 @@ const dispetti=async(tv,tel)=>{
  for(const p of tel){await p.waitForSelector('.testa');ko(!await p.locator('#ia').count(),'si può ancora segnare da solo');await p.evaluate(()=>{IO.auto=true})}
  // prima di 79, 44, 48 e 17 qualcuno deve averli: li metto nel gioco solo se ci sono
  await tv.evaluate(()=>{window.coda=[5,6,7,8,17,13,22,79,69,44,31,32,33,34,48,90,41,42,43,45];pesca=l=>{while(coda.length){const n=coda.shift();if(l.includes(n))return n}return l[rnd(l.length)]}});
- const visti={},ids=await Promise.all(tel.map(p=>p.evaluate(()=>IO.i)));let carcere=0,morti=0,furti=0,pegni=0,buio=0;
+ const visti={},ids=await Promise.all(tel.map(p=>p.evaluate(()=>IO.i)));let fant=0,carcere=0,morti=0,furti=0,pegni=0,buio=0;
  for(let i=0;i<120&&!await tv.evaluate(()=>finita());i++){
   await tv.evaluate(()=>{fermo=0});await tv.click('.tav [data-a=estrai]');
   for(let giro=0;giro<8;giro++){
@@ -44,10 +44,11 @@ const dispetti=async(tv,tel)=>{
   if(s.mt){
    // tutti quelli che hanno il 48 sono morti; ognuno si becca da solo e paga una volta
    const hh=await tv.evaluate(()=>[chiHa(48).sort().join(),Object.keys(S.mt.m).sort().join()]);ko(hh[0]===hh[1],'morti sbagliati');morti=hh[1].split(',').length;await foto(tel[1],'morti');
-   for(const m of hh[1].split(',')){const q=tel.filter((p,k)=>ids[k]!==m).slice(0,2);for(const p of q){if(await p.locator('.ov [data-a=chiudi]').count())await p.click('.ov [data-a=chiudi]');await p.click(`[data-mo="${m}"]`)};await tv.waitForSelector('.ov:has-text("Ha parlato!")');pegni++;await foto(tv,'pegno');await tv.click('.ov [data-a=avanti]');ko(await tv.evaluate(m=>!S.mt||!S.mt.m[m],m),'ancora morto')}ko(await tv.evaluate(()=>!S.mt),'morti rimasti');ko(await tv.evaluate(()=>!!S.q||S.gh.filter(x=>x[2]===2).length)===(SOLO===4?morti:true),'punizione sbagliata')}
+   for(const m of hh[1].split(',')){const q=tel.filter((p,k)=>ids[k]!==m).slice(0,2);for(const p of q){if(await p.locator('.ov [data-a=chiudi]').count())await p.click('.ov [data-a=chiudi]');await p.click(`[data-mo="${m}"]`)};await tv.waitForSelector('.ov:has-text("Ha parlato!")');pegni++;await foto(tv,'pegno');await tv.click('.ov [data-a=avanti]');ko(await tv.evaluate(m=>!S.mt||!S.mt.m[m],m),'ancora morto')}ko(await tv.evaluate(()=>!S.mt),'morti rimasti');ko(await tv.evaluate(()=>S.fa.length)===2*morti,'punizione sbagliata');
+   {const q=hh[1].split(','),p=tel.find((p,k)=>q.includes(ids[k]));if(p){for(let i=0;i<9&&await p.locator('.ov [data-a=chiudi]').count();i++)await p.click('.ov [data-a=chiudi]');await p.waitForSelector('.crt .fan');fant=await p.locator('.crt .fan').count();ko(fant===2&&(await p.locator('.crt .fan').allInnerTexts()).join('')==='','fantasmi sbagliati '+fant);await p.locator('.crt .fan').first().scrollIntoViewIfNeeded();await foto(p,'fantasmi')}}}
   const k=await tv.evaluate(()=>S.v.length);
   if(await tv.evaluate(()=>Object.keys(S.p).some(i=>vince(i,S.v.length,usciti(i))))){await tv.click('.cmd [data-a=voce]');await tv.locator('.ov [data-dai]').first().click();await tv.waitForFunction(k=>S.v.length>k,k);await tv.click('.ov [data-a=avanti],.ov [data-a=chiudi]')}}
- const r=await tv.evaluate(()=>[S.d.length,finita(),new Set(S.d).size,S.ec]);ko(r[1],'non finisce');ko(await tel[1].evaluate(()=>window.aMano>10),'si è segnato da solo');console.log('dispettosa: numeri',r[0],'diversi',r[2],'eventi',r[3],'· speciali visti',Object.keys(visti).filter(Number).join(' '),'· furti',furti,'morti',morti,'pegni',pegni,'buio',buio,'prigionieri insieme',carcere);
+ const r=await tv.evaluate(()=>[S.d.length,finita(),new Set(S.d).size,S.ec]);ko(r[1],'non finisce');ko(await tel[1].evaluate(()=>window.aMano>10),'si è segnato da solo');console.log('dispettosa: numeri',r[0],'diversi',r[2],'eventi',r[3],'· speciali visti',Object.keys(visti).filter(Number).join(' '),'· furti',furti,'morti',morti,'pegni',pegni,'buio',buio,'prigionieri insieme',carcere,'fantasmi',fant);
  await tel[1].reload();await tel[1].waitForSelector('text=Fine della partita');
  await tv.click('.tav [data-a=nuova]');for(const p of tel)await p.waitForSelector('text=Ci sei');ko(await tv.evaluate(()=>!S.x&&!S.z&&!S.e),'effetti rimasti')};
 try{
