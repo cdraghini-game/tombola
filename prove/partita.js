@@ -43,6 +43,8 @@ const dispetti=async(tv,tel)=>{
   ko(await tv.evaluate(()=>{const l=Object.keys(S.p).flatMap(mano);return new Set(l).size===l.length&&l.length===Object.values(S.p).reduce((a,x)=>a+x[1],0)}),'cartelle perse');
   const s=await tv.evaluate(()=>({b:[...nascosti()],mt:S.mt,u:ultimo(),so:attivo(S.so),ga:Object.keys(S.p).filter(galera),nga:(S.gh||[]).map(x=>x[2])}));
   if(s.u===33)ko(!s.mt&&!s.ga.length&&await tv.evaluate(()=>!S.gh&&!S.fa&&!S.ca),'resurrezione incompleta');
+  // quello che non si è visto non torna nello storico, e sul telefono non c'è il tabellone
+  for(const p of tel)if(!await p.evaluate(()=>finita()))ko(await p.evaluate(()=>!$('.tab')&&!celati().some(n=>[...document.querySelectorAll('.testa .pal')].some(x=>x.textContent==n))),'lo storico svela un numero');
   // la disgrazia vale per tutti
   if(s.u===17)ko(await tv.evaluate(()=>S.r.length===1&&Object.keys(S.p).every(i=>!usciti(i).has(S.r[0]))&&sacco().includes(S.r[0])),'disgrazia sbagliata');
   if(s.b.length){buio++;ko(!(await tv.locator('.pal.pr').innerText()).includes(s.u),'numero visibile al buio');ko(!await tel[1].evaluate(u=>document.querySelector('.testa .pal').textContent.includes(u),s.u),'numero visibile sul telefono');if(buio===1){await foto(tv,'buio');await foto(tel[1],'buio-tel')}}
@@ -53,7 +55,7 @@ const dispetti=async(tv,tel)=>{
   if(s.u===71){const v=await tv.evaluate(()=>S.ca&&S.ca[0]);if(v){for(const [k,p] of tel.entries())ko(await p.locator('.cac').count()===(ids[k]===v?10*await p.locator('.pg .crt').count():0),'cacche sbagliate');
     const p=tel[ids.indexOf(v)];if(p){for(let i=0;i<9&&await p.locator('.ov [data-a=chiudi]').count();i++)await p.click('.ov [data-a=chiudi]');await foto(p,'cacca');const seg=await p.evaluate(()=>[...segni()].join()),c=await p.locator('.pg .crt').first().boundingBox();
      for(const y of[.25,.5,.75]){await p.mouse.move(c.x+4,c.y+c.height*y);await p.mouse.down();await p.mouse.move(c.x+c.width-4,c.y+c.height*y,{steps:25});await p.mouse.up()}
-     ko(await p.evaluate(()=>!document.querySelector('.pg .crt').querySelector('.cac')),'la cacca resta');ko(seg===await p.evaluate(()=>[...segni()].join()),'pulendo ha segnato');cacca=1}}}
+     ko(await p.evaluate(()=>!document.querySelector('.pg .crt').querySelector('.cac')),'la cacca resta');ko(seg===await p.evaluate(()=>[...segni()].join()),'pulendo ha segnato');const q=await p.locator('.cac').count();await p.waitForFunction(q=>document.querySelectorAll('.cac').length>q,q,{timeout:9000});const q2=await p.locator('.cac').count(),n=await p.locator('.pg .crt').count();ko(q2-q<=2*n&&q2<=10*n,'le cacche tornano troppo in fretta');cacca=1}}}
   if(s.mt){
    // tutti quelli che hanno il 48 sono morti; ognuno si becca da solo e paga una volta
    const hh=await tv.evaluate(()=>[chiHa(48).sort().join(),Object.keys(S.mt.m).sort().join()]);ko(hh[0]===hh[1],'morti sbagliati');morti=hh[1].split(',').length;await foto(tel[1],'morti');

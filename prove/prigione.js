@@ -14,9 +14,14 @@ const {chromium}=require('playwright'),path=require('path'),OUT=process.env.OUT|
  await tocca(cc.c[0]);ko(!await ha(cc.c[0]),'segna in prigione');await p.screenshot({path:OUT+'/pr-dentro.png'});
  await p.evaluate(n=>{S.d.push(n);disegna()},cc.altri[2]);
  ko(await vede(cc.altri[2]),'fuori non vede il numero nuovo');for(const n of[cc.c[0],cc.c[1]])ko(!await vede(n),'uscito di prigione vede '+n);await p.screenshot({path:OUT+'/pr-fuori.png'});
- await tocca(cc.c[0]);ko(await ha(cc.c[0]),'non recupera un numero ricordato');ko(await vede(cc.c[0]),'segnato ma ancora nascosto');
+ await tocca(cc.c[0]);ko(await ha(cc.c[0]),'non recupera un numero ricordato');ko(!await vede(cc.c[0]),'segnato, e torna visibile nello storico');ko(await p.locator('.tab').count()===0,'il telefono ha il tabellone');
  await tocca(cc.c[5]);ko(!await ha(cc.c[5]),'segna un numero mai uscito');await tocca(cc.c[1]);ko(!await ha(cc.c[1]),'può provare a caso');
  await p.evaluate(n=>{S.d.push(n);disegna()},cc.altri[3]);await tocca(cc.c[1]);ko(await ha(cc.c[1]),'resta bloccato');
+ // buio: «?» durante e anche dopo; un numero vecchio, fuori dalla vista, non si prova a caso; quelli in vista sì
+ await p.evaluate(([c,a])=>{S.gh=null;IO.segni={};S.d=[c[2],a[0],90,c[0],c[1],a[1],a[2]];S.b=3;disegna()},[cc.c,cc.altri]);
+ for(const n of[cc.c[0],cc.c[1],cc.altri[1]])ko(!await vede(n),'dopo il buio si vede '+n);ko(await vede(cc.altri[2])&&await vede(90),'non si vedono gli altri');ko((await p.locator('.testa .pal').allInnerTexts()).filter(x=>x==='?').length===3,'punti interrogativi');await p.screenshot({path:OUT+'/pr-buio.png'});
+ await tocca(cc.c[6]);await tocca(cc.c[2]);ko(!await ha(cc.c[2]),'si prova a caso sui numeri vecchi');await tocca(cc.c[0]);ko(!await ha(cc.c[0]),'si prova a caso al buio');
+ await p.evaluate(n=>{S.d.push(n);disegna()},cc.altri[3]);await tocca(cc.c[0]);ko(await ha(cc.c[0])&&!await vede(cc.c[0]),'al buio, a memoria');await tocca(cc.c[2]);ko(await ha(cc.c[2]),'numero vecchio a memoria');
  // fantasmi: coperti, un errore per estrazione, si segnano a memoria, il messaggio non svela il numero
  const f=await p.evaluate(()=>{S.gh=null;S.d=[44];S.fa=null;const m=infesta('ZZZZZZ');disegna();return{m,n:S.fa.map(x=>x[1])}});ko(f.m===2&&f.n[0]!==f.n[1],'non sono due fantasmi');ko(await p.locator('.crt .fan').count()===2,'fantasmi non disegnati');
  await tocca(f.n[0]);ko(!await ha(f.n[0]),'segna sotto il fantasma un numero non uscito');ko(!/\d/.test(await p.locator('#msg').innerText()),'il messaggio svela il numero');
