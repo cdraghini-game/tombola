@@ -3,9 +3,12 @@ const {chromium}=require('playwright'),path=require('path'),OUT=process.env.OUT|
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.route(/^https:/,r=>r.abort());await p.goto('file://'+path.resolve(__dirname,'../index.html'));
  const ko=(c,m)=>{if(!c)errs.push(m)};
- const cc=await p.evaluate(()=>{MODE='io';ch={vivo:()=>true,aperto:()=>true,rifai(){},sonda(){}};S={code:'AAAAAA',ts:1,g:1,on:true,sp:true,d:[],p:{ZZZZZZ:['Zia',1,0,1],YYYYYY:['Ugo',1,0,1]},w:[],v:[],q:0};IO=caricaIo('x');IO.i='ZZZZZZ';IO.dentro=true;
+ const cc=await p.evaluate(()=>{window.ko4=[];MODE='io';ch={vivo:()=>true,aperto:()=>true,rifai(){},sonda(){}};S={code:'AAAAAA',ts:1,g:1,on:true,sp:true,d:[],p:{ZZZZZZ:['Zia',1,0,1],YYYYYY:['Ugo',1,0,1]},w:[],v:[],q:0};IO=caricaIo('x');IO.i='ZZZZZZ';IO.dentro=true;
   const c=cartDi('ZZZZZZ')[0].flat().filter(Boolean),altri=[];for(let n=1;n<=90&&altri.length<4;n++)if(!c.includes(n)&&![13,17,22,44,48,69,79,90].includes(n))altri.push(n);
-  S.d=[altri[0],44];S.ga={i:'ZZZZZZ',s:2};S.gh=[['ZZZZZZ',2]];S.d.push(c[0],c[1],altri[1]);disegna();return{c,altri}});
+  S.d=[altri[0],44];arresta('ZZZZZZ',4);S.d.push(c[0]);ko4=[galera('ZZZZZZ')];S.d.push(c[1],altri[1]);ko4.push(galera('ZZZZZZ'));S.d.push(c[2]);ko4.push(galera('ZZZZZZ'));disegna();return{c,altri}});
+ ko(await p.evaluate(()=>ko4.every(Boolean)),'esce prima di quattro numeri');
+ // chi è già dentro sconta la seconda pena dopo la prima
+ ko(await p.evaluate(()=>{const d=S.d,g=S.gh;S.d=[1,2];S.gh=null;arresta('YYYYYY',4);arresta('YYYYYY',2);const r=[];for(let i=0;i<8;i++){r.push(galera('YYYYYY')?1:0);S.d=[...S.d,50+i]}S.d=d;S.gh=g;return r.join('')})==='11111110','pene in fila');
  const vede=n=>p.evaluate(n=>[...document.querySelectorAll('.testa .pal,.tab .on')].some(x=>x.textContent==n),n),tocca=n=>p.evaluate(n=>document.querySelector(`.crt [data-n="${n}"]`).click(),n),ha=n=>p.evaluate(n=>segni().has(n),n);
  for(const n of[cc.c[0],cc.c[1],cc.altri[1]])ko(!await vede(n),'in prigione vede '+n);ko(await vede(cc.altri[0]),'non vede quelli di prima');
  await tocca(cc.c[0]);ko(!await ha(cc.c[0]),'segna in prigione');await p.screenshot({path:OUT+'/pr-dentro.png'});

@@ -1,4 +1,4 @@
-// Tombola: controlla le cartelle, poi gioca partite intere con un tabellone e quattro telefoni.  node prove/partita.js [1|2|3] [vero]
+// Tombola: controlla le cartelle, poi gioca partite intere con un tabellone e quattro telefoni.  node prove/partita.js [1|2|3|4] [vero]
 // 1: regole, tutto a posto, segni a mano, foto, ripresa e nuova partita.  2: due servizi giù, segni automatici.  Sono indipendenti: si possono lanciare insieme.  «vero» usa la rete vera
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),OUT=process.env.OUT||require('os').tmpdir();const VERO=process.argv.includes('vero'),SOLO=+process.argv[2]||0,src=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 const URL0='https://x.github.io/tombola/',A={'access-control-allow-origin':'*'},ko=(c,m)=>{if(!c)throw Error(m)};
@@ -12,13 +12,13 @@ const pag=async(url,vp)=>{const c=await b.newContext({viewport:vp,hasTouch:true,
   return r.fulfill({body:'retry: 200\n\n'+(msgs[k]||[]).map(x=>'data: '+x+'\n\n').join(''),headers:{...A,'content-type':'text/event-stream'}})});
  const p=await c.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.goto(url);return p};
 const foto=(p,n)=>p.screenshot({path:OUT+'/t'+SOLO+'-'+n+'.png'});
-/* 3: tombola dispettosa. Prima escono gli otto numeri speciali, poi si va avanti a caso fino al tombolino */
+/* 3: tombola dispettosa; 4: la stessa, senza soldi. Prima escono gli otto numeri speciali, poi si va avanti a caso fino al tombolino */
 const dispetti=async(tv,tel)=>{
  await tv.click('[data-a=inizia]');await tv.click('.ov [data-sp="1"]');await tv.click('.ov [data-t="1"]');await foto(tv,'scelte');await tv.setViewportSize({width:390,height:844});await foto(tv,'scelte-tel');await tv.setViewportSize({width:1280,height:720});await tv.click('.ov [data-a=via]');
  for(const p of tel){await p.waitForSelector('.testa');ko(!await p.locator('#ia').count(),'si può ancora segnare da solo');await p.evaluate(()=>{IO.auto=true})}
  // prima di 79, 44, 48 e 17 qualcuno deve averli: li metto nel gioco solo se ci sono
  await tv.evaluate(()=>{window.coda=[5,6,7,8,17,13,22,79,69,44,31,32,33,34,48,90,41,42,43,45];pesca=l=>{while(coda.length){const n=coda.shift();if(l.includes(n))return n}return l[rnd(l.length)]}});
- const visti={},ids=await Promise.all(tel.map(p=>p.evaluate(()=>IO.i)));let carcere=null,morti=0,furti=0,pegni=0,buio=0;
+ const visti={},ids=await Promise.all(tel.map(p=>p.evaluate(()=>IO.i)));let carcere=0,morti=0,furti=0,pegni=0,buio=0;
  for(let i=0;i<120&&!await tv.evaluate(()=>finita());i++){
   await tv.evaluate(()=>{fermo=0});await tv.click('.tav [data-a=estrai]');
   for(let giro=0;giro<8;giro++){
@@ -34,20 +34,20 @@ const dispetti=async(tv,tel)=>{
   // stesse cartelle e stessi numeri buoni sul tabellone e sui telefoni; nessuna cartella persa o doppia
   for(const [k,p] of tel.entries()){const a=await p.evaluate(()=>[JSON.stringify(cartDi(IO.i)),[...segni()].filter(x=>cartDi(IO.i).flat(2).includes(x)).sort().join(),galera(IO.i)]),b=await tv.evaluate(i=>{const n=nascosti();return[JSON.stringify(cartDi(i)),[...usciti(i)].filter(x=>!n.has(x)&&cartDi(i).flat(2).includes(x)).sort().join(),galera(i)]},ids[k]);ko(a[0]===b[0]&&a[2]===b[2],'cartelle diverse dopo '+await tv.evaluate(()=>ultimo()));if(k)ko(a[1]===b[1],'segni diversi: '+a[1]+' / '+b[1])}
   ko(await tv.evaluate(()=>{const l=Object.keys(S.p).flatMap(mano);return new Set(l).size===l.length&&l.length===Object.values(S.p).reduce((a,x)=>a+x[1],0)}),'cartelle perse');
-  const s=await tv.evaluate(()=>({b:[...nascosti()],mt:S.mt,u:ultimo(),so:attivo(S.so),ga:S.ga&&galera(S.ga.i)?S.ga.i:null}));
+  const s=await tv.evaluate(()=>({b:[...nascosti()],mt:S.mt,u:ultimo(),so:attivo(S.so),ga:Object.keys(S.p).filter(galera),nga:(S.gh||[]).map(x=>x[2])}));
   // la disgrazia vale per tutti
   if(s.u===17)ko(await tv.evaluate(()=>S.r.length===1&&Object.keys(S.p).every(i=>!usciti(i).has(S.r[0]))&&sacco().includes(S.r[0])),'disgrazia sbagliata');
   if(s.b.length){buio++;ko(!(await tv.locator('.pal.pr').innerText()).includes(s.u),'numero visibile al buio');ko(!await tel[1].evaluate(u=>document.querySelector('.testa .pal').textContent.includes(u),s.u),'numero visibile sul telefono');if(buio===1){await foto(tv,'buio');await foto(tel[1],'buio-tel')}}
   if(s.so&&!visti.so){visti.so=1;await foto(tel[1],'sotto')}
-  if(s.ga&&ids.includes(s.ga)&&!visti.ga){visti.ga=1;const p=tel[ids.indexOf(s.ga)];await foto(p,'prigione');carcere=p}
-  if(carcere&&s.ga){ko(!await carcere.evaluate(()=>{const t=S.d.slice(S.ga.s);return t.some(n=>[...document.querySelectorAll('.testa .pal')].some(x=>x.textContent==n)||[...document.querySelectorAll('.tab .on')].some(x=>x.textContent==n))}),'il prigioniero vede i numeri');if(await carcere.evaluate(()=>S.d.length===S.ga.s+2))await foto(carcere,'prigione2')}
+  for(const [k,p] of tel.entries())if(s.ga.includes(ids[k])){carcere=Math.max(carcere,s.ga.length);if(!visti.ga){visti.ga=1;await foto(p,'prigione')}
+   ko(!await p.evaluate(()=>{const t=S.d.slice(Math.min(...pene(IO.i).map(x=>x[1])));return t.some(n=>[...document.querySelectorAll('.testa .pal,.tab .on')].some(x=>x.textContent==n))}),'il prigioniero vede i numeri')}
   if(s.mt){
    // tutti quelli che hanno il 48 sono morti; ognuno si becca da solo e paga una volta
    const hh=await tv.evaluate(()=>[chiHa(48).sort().join(),Object.keys(S.mt.m).sort().join()]);ko(hh[0]===hh[1],'morti sbagliati');morti=hh[1].split(',').length;await foto(tel[1],'morti');
-   for(const m of hh[1].split(',')){const q=tel.filter((p,k)=>ids[k]!==m).slice(0,2);for(const p of q){if(await p.locator('.ov [data-a=chiudi]').count())await p.click('.ov [data-a=chiudi]');await p.click(`[data-mo="${m}"]`)};await tv.waitForSelector('.ov:has-text("Ha parlato!")');pegni++;await foto(tv,'pegno');await tv.click('.ov [data-a=avanti]');ko(await tv.evaluate(m=>!S.mt||!S.mt.m[m],m),'ancora morto')}ko(await tv.evaluate(()=>!S.mt),'morti rimasti')}
+   for(const m of hh[1].split(',')){const q=tel.filter((p,k)=>ids[k]!==m).slice(0,2);for(const p of q){if(await p.locator('.ov [data-a=chiudi]').count())await p.click('.ov [data-a=chiudi]');await p.click(`[data-mo="${m}"]`)};await tv.waitForSelector('.ov:has-text("Ha parlato!")');pegni++;await foto(tv,'pegno');await tv.click('.ov [data-a=avanti]');ko(await tv.evaluate(m=>!S.mt||!S.mt.m[m],m),'ancora morto')}ko(await tv.evaluate(()=>!S.mt),'morti rimasti');ko(await tv.evaluate(()=>!!S.q||S.gh.filter(x=>x[2]===2).length)===(SOLO===4?morti:true),'punizione sbagliata')}
   const k=await tv.evaluate(()=>S.v.length);
   if(await tv.evaluate(()=>Object.keys(S.p).some(i=>vince(i,S.v.length,usciti(i))))){await tv.click('.cmd [data-a=voce]');await tv.locator('.ov [data-dai]').first().click();await tv.waitForFunction(k=>S.v.length>k,k);await tv.click('.ov [data-a=avanti],.ov [data-a=chiudi]')}}
- const r=await tv.evaluate(()=>[S.d.length,finita(),new Set(S.d).size,S.ec]);ko(r[1],'non finisce');ko(await tel[1].evaluate(()=>window.aMano>10),'si è segnato da solo');console.log('dispettosa: numeri',r[0],'diversi',r[2],'eventi',r[3],'· speciali visti',Object.keys(visti).filter(Number).join(' '),'· furti',furti,'morti',morti,'pegni',pegni,'buio',buio);
+ const r=await tv.evaluate(()=>[S.d.length,finita(),new Set(S.d).size,S.ec]);ko(r[1],'non finisce');ko(await tel[1].evaluate(()=>window.aMano>10),'si è segnato da solo');console.log('dispettosa: numeri',r[0],'diversi',r[2],'eventi',r[3],'· speciali visti',Object.keys(visti).filter(Number).join(' '),'· furti',furti,'morti',morti,'pegni',pegni,'buio',buio,'prigionieri insieme',carcere);
  await tel[1].reload();await tel[1].waitForSelector('text=Fine della partita');
  await tv.click('.tav [data-a=nuova]');for(const p of tel)await p.waitForSelector('text=Ci sei');ko(await tv.evaluate(()=>!S.x&&!S.z&&!S.e),'effetti rimasti')};
 try{
@@ -73,8 +73,8 @@ try{
  const nomi=['Zia','Papà','Marta','<b>Ugo'],tel=[];
  for(const [i,n] of nomi.entries()){const p=await pag(URL0+'#'+code,{width:i?390:360,height:i?844:640});await p.fill('[name=n]',n);await p.click(`[data-c="${i+1}"]`);await p.click(`[data-mk="${i%2?'f':'m'}"]`);if(!i)await foto(p,'entra');await p.click('#fe button:not([type=button])');tel.push(p)}
  for(const p of tel)await p.waitForSelector('text=Ci sei');await tel[1].click('[data-a=cambia]');await tel[1].waitForSelector('text=Ci sei');await foto(tel[1],'attesa');
- await tv.fill('#fio [name=n]','Luca');await tv.click('#fio button');await tv.waitForSelector('text=5 giocatori');await tv.selectOption('#oq',SOLO===2?'0':'10');await foto(tv,'sala');
- if(SOLO===3)await dispetti(tv,tel);else for(const g of SOLO?[SOLO]:[1,2]){
+ await tv.fill('#fio [name=n]','Luca');await tv.click('#fio button');await tv.waitForSelector('text=5 giocatori');await tv.selectOption('#oq',SOLO===2||SOLO===4?'0':'10');await foto(tv,'sala');
+ if(SOLO>2)await dispetti(tv,tel);else for(const g of SOLO?[SOLO]:[1,2]){
   if(!VERO)giu=g===2?['ntfy.sh','ntfy.envs.net']:[];
   await tv.click('[data-a=inizia]');if(g===1)ko(!await tv.locator('.ov [data-a=via]').count(),'parte senza chiedere il tombolino');
   await tv.click(`.ov [data-t="${g===1?1:0}"]`);if(SOLO!==2)await tv.waitForSelector('.conto:has-text("Torna tutto")');
